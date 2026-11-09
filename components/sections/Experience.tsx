@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { m, MotionConfig, type Variants } from "framer-motion";
+import { motion, MotionConfig, type Variants } from "framer-motion";
 import KineticHeading from "@/components/ui/KineticHeading";
 import Reveal from "@/components/ui/Reveal";
 import {
@@ -11,7 +11,7 @@ import {
   kineticsSpring,
 } from "@/lib/kinetics-motion";
 
-const MotionImage = m.create(Image);
+const MotionImage = motion.create(Image);
 
 const SHADOW = "0 8px 20px rgba(0,0,0,0.15)";
 const SHADOW_HOVER = "0 18px 36px rgba(0,0,0,0.22)";
@@ -87,19 +87,17 @@ const experiences = [
   },
 ];
 
-/** `eager`: header is in the first viewport (the /experience page), so its entrance runs in CSS. */
-const Experience = ({ eager = false }: { eager?: boolean }) => {
+const Experience = () => {
   return (
     <section className="bg-stone-50 py-24 w-full">
       <div className="max-w-7xl mx-auto px-6 md:px-16">
         {/* Header */}
         <div className="mb-12 md:mb-16">
-          <KineticHeading eager={eager} className="flex flex-col font-black uppercase leading-[0.85] tracking-tighter text-[52px] mb-2">
+          <KineticHeading className="flex flex-col font-black uppercase leading-[0.85] tracking-tighter text-[52px] mb-2">
             <span className="text-zinc-800">WORK</span>
-            {/* #8c857f: closest to stone-400 that passes 3:1 for large text on stone-50 */}
-            <span className="text-[#8c857f]">EXPERIENCE</span>
+            <span className="text-stone-400">EXPERIENCE</span>
           </KineticHeading>
-          <Reveal eager={eager} delay={0.1}>
+          <Reveal delay={0.1}>
             <p className="text-stone-500 text-lg max-w-sm mt-3">
               Bridging the gap between creative vision and technical
               feasibility.
@@ -111,7 +109,7 @@ const Experience = ({ eager = false }: { eager?: boolean }) => {
         <MotionConfig reducedMotion="user">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
             {experiences.map((exp, i) => (
-              <m.article
+              <motion.article
                 key={exp.id}
                 custom={i}
                 variants={cardVariants}
@@ -140,7 +138,7 @@ const Experience = ({ eager = false }: { eager?: boolean }) => {
                 />
 
                 {/* Colored panel: role title */}
-                <m.div
+                <motion.div
                   variants={titleVariants}
                   className="relative flex items-end min-h-52 md:min-h-0 md:w-[51%] md:shrink-0 p-6 md:p-[4.5cqw] pb-10 md:pb-[4.5cqw]"
                 >
@@ -151,24 +149,24 @@ const Experience = ({ eager = false }: { eager?: boolean }) => {
                       </span>
                     ))}
                   </h3>
-                </m.div>
+                </motion.div>
 
                 {/* White panel: details */}
-                <m.div
+                <motion.div
                   variants={panelVariants}
                   className="relative -mt-6 md:mt-0 md:flex-1 bg-stone-50 rounded-t-3xl md:rounded-t-none md:rounded-l-3xl p-6 md:p-[4.5cqw] shadow-[-4px_0_12px_rgba(0,0,0,0.08)]"
                 >
                   <h4 className="text-lg md:text-xl font-semibold text-zinc-800 leading-snug">
                     {exp.company}
                   </h4>
-                  <span className="block mt-1 mb-4 text-xs font-medium text-stone-500 uppercase tracking-wide">
+                  <span className="block mt-1 mb-4 text-xs font-medium text-stone-400 uppercase tracking-wide">
                     {exp.date}
                   </span>
                   <p className="text-stone-500 text-sm leading-relaxed">
                     {exp.description}
                   </p>
-                </m.div>
-              </m.article>
+                </motion.div>
+              </motion.article>
             ))}
           </div>
         </MotionConfig>

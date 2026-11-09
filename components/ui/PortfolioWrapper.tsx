@@ -1,18 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { m, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import Hero from "@/components/sections/Hero";
 import Profile from "@/components/sections/Profile";
 import ProjectCategories from "@/components/sections/ProjectCategories";
 import Experience from "@/components/sections/Experience";
 import Footer from "@/components/sections/Footer";
-import dynamic from "next/dynamic";
-
-// The spatial canvas (react-zoom-pan-pinch + all project cards) is only shown after the
-// user opens Schema view, so keep it out of the home page's initial bundle.
-const CanvasView = dynamic(() => import("@/components/ui/CanvasView"), { ssr: false });
+import CanvasView from "@/components/ui/CanvasView";
 import { ArrowLeft } from "lucide-react";
 import { kineticsGlide, kineticsPress } from "@/lib/kinetics-motion";
 
@@ -66,11 +62,10 @@ export default function PortfolioWrapper({ projects }: PortfolioWrapperProps) {
 
   return (
     <>
-      {/* initial={false}: no fade on first paint, so the page is visible before hydration */}
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait">
         {viewMode === "web" ? (
           /* ── Standard scrolling site ── */
-          <m.div
+          <motion.div
             key="web"
             variants={fadeVariants}
             initial="initial"
@@ -83,10 +78,10 @@ export default function PortfolioWrapper({ projects }: PortfolioWrapperProps) {
             <ProjectCategories />
             <Experience />
             <Footer />
-          </m.div>
+          </motion.div>
         ) : (
           /* ── Full-screen Spatial Canvas ── */
-          <m.div
+          <motion.div
             key="schema"
             variants={fadeVariants}
             initial="initial"
@@ -102,7 +97,7 @@ export default function PortfolioWrapper({ projects }: PortfolioWrapperProps) {
                   Schema Space
                 </span>
               </div>
-              <m.button
+              <motion.button
                 {...kineticsPress}
                 onClick={() => setViewMode("web")}
                 className="pointer-events-auto bg-stone-900 border border-stone-800 shadow-sm rounded-full px-5 py-2.5 hover:bg-stone-800 transition-colors flex items-center gap-2"
@@ -112,14 +107,14 @@ export default function PortfolioWrapper({ projects }: PortfolioWrapperProps) {
                 <span className="text-xs text-white font-semibold uppercase tracking-widest hidden sm:inline-block">
                   Back to Home
                 </span>
-              </m.button>
+              </motion.button>
             </div>
 
             {/* Full canvas — no padding, fills 100vh */}
             <div className="w-full h-full">
               <CanvasView projects={projects} fullscreen />
             </div>
-          </m.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>
