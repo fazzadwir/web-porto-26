@@ -87,17 +87,19 @@ const experiences = [
   },
 ];
 
-const Experience = () => {
+/** `eager`: header is in the first viewport (the /experience page), so its entrance runs in CSS. */
+const Experience = ({ eager = false }: { eager?: boolean }) => {
   return (
     <section className="bg-stone-50 py-24 w-full">
       <div className="max-w-7xl mx-auto px-6 md:px-16">
         {/* Header */}
         <div className="mb-12 md:mb-16">
-          <KineticHeading className="flex flex-col font-black uppercase leading-[0.85] tracking-tighter text-[52px] mb-2">
+          <KineticHeading eager={eager} className="flex flex-col font-black uppercase leading-[0.85] tracking-tighter text-[52px] mb-2">
             <span className="text-zinc-800">WORK</span>
-            <span className="text-stone-400">EXPERIENCE</span>
+            {/* #8c857f: closest to stone-400 that passes 3:1 for large text on stone-50 */}
+            <span className="text-[#8c857f]">EXPERIENCE</span>
           </KineticHeading>
-          <Reveal delay={0.1}>
+          <Reveal eager={eager} delay={0.1}>
             <p className="text-stone-500 text-lg max-w-sm mt-3">
               Bridging the gap between creative vision and technical
               feasibility.
@@ -159,7 +161,7 @@ const Experience = () => {
                   <h4 className="text-lg md:text-xl font-semibold text-zinc-800 leading-snug">
                     {exp.company}
                   </h4>
-                  <span className="block mt-1 mb-4 text-xs font-medium text-stone-400 uppercase tracking-wide">
+                  <span className="block mt-1 mb-4 text-xs font-medium text-stone-500 uppercase tracking-wide">
                     {exp.date}
                   </span>
                   <p className="text-stone-500 text-sm leading-relaxed">

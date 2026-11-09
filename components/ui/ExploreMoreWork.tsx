@@ -134,14 +134,14 @@ export default function ExploreMoreWork({
                 <h3
                   className={`text-sm font-semibold truncate mb-1 ${
                     isCurrent
-                      ? "text-stone-400 dark:text-zinc-500"
+                      ? "text-stone-500 dark:text-zinc-500"
                       : "text-zinc-800 dark:text-zinc-200"
                   }`}
                 >
                   {project.title}
                 </h3>
                 {(project.category || project.categories?.[0]) && (
-                  <p className="text-xs text-stone-400 uppercase tracking-widest truncate">
+                  <p className="text-xs text-stone-500 uppercase tracking-widest truncate">
                     {project.category || project.categories?.[0]}
                   </p>
                 )}

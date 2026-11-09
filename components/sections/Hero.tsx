@@ -4,7 +4,7 @@ import React from "react";
 import { m } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
 import HeroDeskScene from "@/components/ui/HeroDeskScene";
-import { kineticsOvershoot, kineticsPress } from "@/lib/kinetics-motion";
+import { kineticsPress } from "@/lib/kinetics-motion";
 
 const Hero = () => {
   return (
@@ -17,7 +17,9 @@ const Hero = () => {
       <div className="absolute inset-0 overflow-hidden">
         {/* Static render of the 3D scene: instant first paint, and the fallback when WebGL is software-only */}
         <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet="/hero/hero-desk-mobile.webp" />
+          {/* Portrait art per aspect: phones (~9:19) and tablets (~3:4) frame the desk differently */}
+          <source media="(max-aspect-ratio: 3/5)" srcSet="/hero/hero-desk-mobile.webp" />
+          <source media="(max-aspect-ratio: 1/1)" srcSet="/hero/hero-desk-tablet.webp" />
           <img
             src="/hero/hero-desk-desktop.webp"
             alt=""
@@ -49,15 +51,8 @@ const Hero = () => {
             </div>
 
 
-            <m.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                ...kineticsOvershoot,
-                delay: 0.25,
-              }}
-              className="flex flex-col items-start sm:flex-row sm:items-center gap-4 sm:gap-8"
-            >
+            {/* CSS entrance (not Framer) so the buttons — often the mobile LCP — paint with the HTML */}
+            <div className="animate-hero-rise [animation-delay:250ms] flex flex-col items-start sm:flex-row sm:items-center gap-4 sm:gap-8">
               <m.a
                 {...kineticsPress}
                 href="#selected-work"
@@ -83,7 +78,7 @@ const Hero = () => {
                 <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
                 Download CV
               </m.a>
-            </m.div>
+            </div>
           </div>
         </div>
       </div>

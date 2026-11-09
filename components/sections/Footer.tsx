@@ -9,19 +9,20 @@ import { kineticsPress } from "@/lib/kinetics-motion";
 
 const MotionLink = m.create(Link);
 
-const Footer = () => {
+/** `eager`: the footer is in the first viewport (contact / toolkit pages), so its entrance runs in CSS. */
+const Footer = ({ eager = false }: { eager?: boolean }) => {
   return (
     <footer className="bg-zinc-800 min-h-[50vh] py-32 flex flex-col items-center justify-center relative overflow-hidden">
       {/* Decorative gradient blob - optional but adds to "high-impact" */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-white/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="container mx-auto px-6 relative z-10 text-center">
-        <KineticHeading className="font-sans font-extrabold text-white text-4xl md:text-6xl lg:text-[90px] leading-tight tracking-tight mb-12">
+        <KineticHeading eager={eager} className="font-sans font-extrabold text-white text-4xl md:text-6xl lg:text-[90px] leading-tight tracking-tight mb-12">
           Let&apos;s build something <br className="hidden md:block" />
           scalable together.
         </KineticHeading>
 
-        <Reveal delay={0.15} className="flex items-center justify-center gap-8 md:gap-10">
+        <Reveal eager={eager} delay={0.15} className="flex items-center justify-center gap-8 md:gap-10">
           <SocialLink
             href="https://www.linkedin.com/in/fazza-dwi-riandy/"
             icon={<Linkedin />}
