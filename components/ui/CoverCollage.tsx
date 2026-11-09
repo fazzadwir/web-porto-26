@@ -1,8 +1,8 @@
 "use client";
 
-import type React from "react";
 import Image from "next/image";
-import { m, MotionConfig } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
+import { kineticsOvershoot } from "@/lib/kinetics-motion";
 
 export type CollageItem = {
   src: string;
@@ -36,19 +36,16 @@ export default function CoverCollage({ bg, items, label }: CoverCollageProps) {
       >
         <div className="absolute inset-y-0 left-1/2 aspect-[2880/770] h-full min-w-full -translate-x-1/2">
           {items.map((item, i) => (
-            // Entrance is CSS (see .animate-cover-in) so the mockups — the LCP on /work — paint
-            // with the HTML instead of staying at opacity 0 until React hydrates.
-            <div
+            <motion.div
               key={item.src + i}
-              style={{
-                "--cover-from": item.from === "top" ? "-80px" : "80px",
-                animationDelay: `${100 + i * 80}ms`,
-              } as React.CSSProperties}
-              className={`animate-cover-in pointer-events-none absolute ${item.className}`}
+              initial={{ opacity: 0, y: item.from === "top" ? -80 : 80 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...kineticsOvershoot, delay: 0.1 + i * 0.08 }}
+              className={`pointer-events-none absolute ${item.className}`}
             >
               {/* Gentle idle float, phase-shifted per item. Continuous loop, so it uses a
                   sine ease like the toolkit marquee rather than a Kinetics spring. */}
-              <m.div
+              <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 6 + (i % 3), repeat: Infinity, ease: "easeInOut", delay: i * 0.6 }}
               >
@@ -57,13 +54,12 @@ export default function CoverCollage({ bg, items, label }: CoverCollageProps) {
                   alt=""
                   width={item.w}
                   height={item.h}
-                  // Every item sits in the above-the-fold cover, so none should lazy-load (one was the LCP)
-                  priority
+                  priority={i < 3}
                   sizes="(min-width: 1200px) 37vw, 450px"
                   className="h-auto w-full"
                 />
-              </m.div>
-            </div>
+              </motion.div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { m } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
-import HeroDeskScene from "@/components/ui/HeroDeskScene";
-import { kineticsPress } from "@/lib/kinetics-motion";
+import DesignDeskScene from "@/components/ui/DesignDeskScene";
+import { kineticsOvershoot, kineticsPress } from "@/lib/kinetics-motion";
 
 const Hero = () => {
   return (
@@ -15,21 +15,7 @@ const Hero = () => {
         -------------------------------------------
       */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Static render of the 3D scene: instant first paint, and the fallback when WebGL is software-only */}
-        <picture>
-          {/* Portrait art per aspect: phones (~9:19) and tablets (~3:4) frame the desk differently */}
-          <source media="(max-aspect-ratio: 3/5)" srcSet="/hero/hero-desk-mobile.webp" />
-          <source media="(max-aspect-ratio: 1/1)" srcSet="/hero/hero-desk-tablet.webp" />
-          <img
-            src="/hero/hero-desk-desktop.webp"
-            alt=""
-            aria-hidden
-            fetchPriority="high"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </picture>
-        <HeroDeskScene />
+        <DesignDeskScene />
 
         {/* Fade keeps the text readable: darker overall on mobile (text covers most of the screen), bottom-left on desktop */}
         <div className="absolute inset-0 bg-linear-to-t from-[#161312]/90 via-[#161312]/60 to-[#161312]/30 md:bg-linear-to-tr md:from-[#161312]/80 md:via-[#161312]/30 md:to-transparent" />
@@ -46,14 +32,38 @@ const Hero = () => {
           <div className="lg:col-span-9">
             {/* Headline */}
             <div className="mb-8 flex flex-col items-start font-black uppercase leading-[0.85] tracking-tighter text-6xl md:text-8xl lg:text-[104px]">
-              <span className="animate-hero-rise text-white z-10">DESIGNING</span>
-              <span className="animate-hero-rise text-white [animation-delay:100ms]">SYSTEMS</span>
+              <motion.span
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={kineticsOvershoot}
+                className="text-white z-10"
+              >
+                DESIGNING
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  ...kineticsOvershoot,
+                  delay: 0.1,
+                }}
+                className="text-white"
+              >
+                SYSTEMS
+              </motion.span>
             </div>
 
 
-            {/* CSS entrance (not Framer) so the buttons — often the mobile LCP — paint with the HTML */}
-            <div className="animate-hero-rise [animation-delay:250ms] flex flex-col items-start sm:flex-row sm:items-center gap-4 sm:gap-8">
-              <m.a
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                ...kineticsOvershoot,
+                delay: 0.25,
+              }}
+              className="flex flex-col items-start sm:flex-row sm:items-center gap-4 sm:gap-8"
+            >
+              <motion.a
                 {...kineticsPress}
                 href="#selected-work"
                 onClick={(e) => {
@@ -66,8 +76,8 @@ const Hero = () => {
               >
                 My Project
                 <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-              </m.a>
-              <m.a
+              </motion.a>
+              <motion.a
                 {...kineticsPress}
                 href="/UIUX_FazzaDwi.pdf"
                 download
@@ -77,8 +87,8 @@ const Hero = () => {
               >
                 <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
                 Download CV
-              </m.a>
-            </div>
+              </motion.a>
+            </motion.div>
           </div>
         </div>
       </div>
