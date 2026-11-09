@@ -1,12 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
-import DesignDeskScene from "@/components/ui/DesignDeskScene";
 import { kineticsOvershoot, kineticsPress } from "@/lib/kinetics-motion";
 
+// three.js (~160 KB gzip) lives in its own chunk so it no longer has to be downloaded and
+// parsed before the rest of the page can hydrate. The download is kicked off as soon as this
+// module runs in the browser (in parallel with hydration), not when Hero first renders.
+const loadDeskScene = () => import("@/components/ui/DesignDeskScene");
+if (typeof window !== "undefined") void loadDeskScene();
+const DesignDeskScene = dynamic(loadDeskScene, { ssr: false });
+
 const Hero = () => {
+  // Static render of the same scene, shown until the live 3D draws its first frame
+  const [sceneReady, setSceneReady] = useState(false);
+
   return (
     <section className="relative w-full min-h-[100svh] flex flex-col overflow-hidden bg-[#27272a] font-sans">
       {/* 
@@ -15,7 +25,22 @@ const Hero = () => {
         -------------------------------------------
       */}
       <div className="absolute inset-0 overflow-hidden">
-        <DesignDeskScene />
+        {!sceneReady && (
+          <picture>
+            {/* Portrait art per aspect: phones (~9:19) and tablets (~3:4) frame the desk differently */}
+            <source media="(max-aspect-ratio: 3/5)" srcSet="/hero/hero-desk-mobile.webp" />
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/hero/hero-desk-tablet.webp" />
+            <img
+              src="/hero/hero-desk-desktop.webp"
+              alt=""
+              aria-hidden
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </picture>
+        )}
+        <DesignDeskScene onFirstFrame={() => setSceneReady(true)} />
 
         {/* Fade keeps the text readable: darker overall on mobile (text covers most of the screen), bottom-left on desktop */}
         <div className="absolute inset-0 bg-linear-to-t from-[#161312]/90 via-[#161312]/60 to-[#161312]/30 md:bg-linear-to-tr md:from-[#161312]/80 md:via-[#161312]/30 md:to-transparent" />

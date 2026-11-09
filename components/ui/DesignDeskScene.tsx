@@ -259,8 +259,18 @@ function drawScreen(): THREE.CanvasTexture {
   return tex;
 }
 
-export default function DesignDeskScene() {
+interface DesignDeskSceneProps {
+  /** Called once the first frame is on screen (Hero uses it to drop the static poster). */
+  onFirstFrame?: () => void;
+}
+
+export default function DesignDeskScene({ onFirstFrame }: DesignDeskSceneProps = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
+  // Kept in a ref so the scene effect stays mount-only, exactly as before
+  const onFirstFrameRef = useRef(onFirstFrame);
+  useEffect(() => {
+    onFirstFrameRef.current = onFirstFrame;
+  });
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -742,8 +752,11 @@ export default function DesignDeskScene() {
     io.observe(mount);
     if (reduceMotion) renderer.render(scene, camera);
     else tick();
+    // The first frame has been drawn by now; signal on the next frame so it is composited
+    const readyId = requestAnimationFrame(() => onFirstFrameRef.current?.());
 
     return () => {
+      cancelAnimationFrame(readyId);
       cancelAnimationFrame(frameId);
       ro.disconnect();
       io.disconnect();

@@ -8,7 +8,10 @@ import Profile from "@/components/sections/Profile";
 import ProjectCategories from "@/components/sections/ProjectCategories";
 import Experience from "@/components/sections/Experience";
 import Footer from "@/components/sections/Footer";
-import CanvasView from "@/components/ui/CanvasView";
+import dynamic from "next/dynamic";
+
+// Schema view (react-zoom-pan-pinch + all project cards) only loads when opened.
+const CanvasView = dynamic(() => import("@/components/ui/CanvasView"), { ssr: false });
 import { ArrowLeft } from "lucide-react";
 import { kineticsGlide, kineticsPress } from "@/lib/kinetics-motion";
 
