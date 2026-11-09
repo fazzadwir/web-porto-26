@@ -75,11 +75,13 @@ export default async function ProjectPage({ params }: Props) {
   if (isSanityConfigured) {
     try {
       const [fetchedProject, fetchedAll] = await Promise.all([
-        client.fetch(query, { slug }),
+        client.fetch(query, { slug }, { next: { revalidate } }),
         client.fetch(
           `*[_type == "project"] | order(publishedAt desc) {
             _id, title, slug, status, mainImage, category, categories
           }`,
+          {},
+          { next: { revalidate } },
         ),
       ]);
       project = fetchedProject;
@@ -154,11 +156,11 @@ export default async function ProjectPage({ params }: Props) {
           <section className="pt-32 pb-12 px-6 max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8">
-              <h1 className="text-6xl md:text-8xl font-semibold mb-4 tracking-tighter leading-none">
+              <h1 className="text-5xl sm:text-6xl md:text-8xl font-semibold mb-4 tracking-tighter leading-none break-words">
                 {project.title}
               </h1>
               {project.shortDescription && (
-                <p className="text-xl md:text-2xl text-stone-500 dark:text-zinc-300 font-medium max-w-3xl">
+                <p className="text-xl md:text-2xl text-stone-600 dark:text-zinc-300 font-medium max-w-3xl">
                   {project.shortDescription}
                 </p>
               )}
@@ -177,9 +179,9 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 py-8 mb-16 border-t border-b border-transparent md:border-stone-200 md:dark:border-white/10">
               {/* Role */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Role
-                </h3>
+                </h2>
                 <div className="flex flex-col gap-1">
                   {project.roles?.length > 0 ? (
                     project.roles.map((role: string) => (
@@ -200,9 +202,9 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Timeline */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Timeline
-                </h3>
+                </h2>
                 <p className="text-stone-600 dark:text-zinc-300 font-medium">
                   {project.timeline || (
                     <span className="text-stone-400 dark:text-zinc-500 italic">
@@ -214,9 +216,9 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Company */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Company
-                </h3>
+                </h2>
                 <p className="text-stone-600 dark:text-zinc-300 font-medium">
                   {project.company || (
                     <span className="text-stone-400 dark:text-zinc-500 italic">
@@ -228,9 +230,9 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Tools */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Tools
-                </h3>
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   {project.technologies?.length > 0 ? (
                     <p className="text-stone-600 dark:text-zinc-300 font-medium">

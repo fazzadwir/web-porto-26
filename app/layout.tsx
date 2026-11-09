@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import FloatingNav from "@/components/ui/FloatingNav";
+import MotionProvider from "@/components/MotionProvider";
 import { Analytics } from "@vercel/analytics/next";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     siteName: "Fazzadwr",
     images: [
       {
-        url: "/thumbnail.png",
+        url: "/thumbnail.jpg",
         width: 1200,
         height: 630,
         alt: "Fazzadwr Portfolio Thumbnail",
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
     title: "Fazzadwr | UI/UX Designer Portfolio",
     description:
       "Explore my portfolio where I bridge complex design systems with pixel-perfect React and Next.js development.",
-    images: ["/thumbnail.png"],
+    images: ["/thumbnail.jpg"],
   },
 };
 
@@ -57,8 +58,10 @@ export default function RootLayout({
         className={`${jakarta.variable} antialiased bg-zinc-800 text-white`}
         suppressHydrationWarning
       >
-        <FloatingNav />
-        {children}
+        <MotionProvider>
+          <FloatingNav />
+          {children}
+        </MotionProvider>
         <Analytics />
       </body>
     </html>

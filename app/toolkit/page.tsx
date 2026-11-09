@@ -8,7 +8,7 @@ export default function ToolkitPage() {
       <div className="pt-32">
         <Toolkit />
       </div>
-      <Footer />
+      <Footer eager />
     </main>
   );
 }
