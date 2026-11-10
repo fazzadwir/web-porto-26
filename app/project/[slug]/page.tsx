@@ -9,6 +9,7 @@ import { ZoomProvider } from "@/context/ZoomContext";
 import ZoomableImage from "@/components/ui/ZoomableImage";
 import ExploreMoreWork from "@/components/ui/ExploreMoreWork";
 import ProjectThemeWrapper from "@/components/project/ProjectThemeWrapper";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
 
@@ -16,6 +17,88 @@ export const revalidate = 60;
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+const SITE_OG = { url: "/og.jpg", width: 1200, height: 630, alt: "Fazza Dwi Riandy, UI/UX Designer" };
+
+/** 1200×630 JPEG of a project image (Sanity crops around its hotspot); null if it has no asset. */
+function ogImageFor(source: unknown, alt: string) {
+  if (!source) return null;
+  try {
+    // urlFor returns a full builder for Sanity assets and a minimal stub for plain URLs (mock data)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const b: any = urlFor(source);
+    const url: string =
+      typeof b.height === "function"
+        ? b.width(1200).height(630).fit("crop").format("jpg").quality(80).url()
+        : b.url();
+    return url ? { url, width: 1200, height: 630, alt } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Link previews (WhatsApp, LinkedIn, X…) show the project's own title, summary and thumbnail. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let project: any = null;
+  if (isSanityConfigured) {
+    try {
+      project = await client.fetch(
+        `*[_type == "project" && slug.current == $slug][0]{
+          title, shortDescription, projectOverview, status,
+          mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
+        }`,
+        { slug },
+        { next: { revalidate } },
+      );
+    } catch {
+      // fall back to mock data below
+    }
+  }
+  if (!project) project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
+  if (!project) return {};
+
+  const isPrivate = project.status === "private";
+  const title: string = project.title;
+  const description: string | undefined = isPrivate
+    ? "This project is under NDA. Get in touch to see the full case study."
+    : project.shortDescription || project.projectOverview?.slice(0, 160);
+  // First image that appears on the page, in page order; the generic site image only when the
+  // project has none. NDA projects always keep the site image so their visuals don't leak.
+  const pageImages: unknown[] = [
+    project.mainImage,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(project.body || []).filter((b: any) => b?._type === "image"),
+    project.showcaseImage1,
+    ...(project.showcaseImagesTwoColumn || []),
+    project.showcaseImageLast,
+  ];
+  const image =
+    (!isPrivate && pageImages.map((img) => ogImageFor(img, title)).find(Boolean)) || SITE_OG;
+  const url = `/project/${slug}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${title} | Fazzadwr`,
+      description,
+      url,
+      siteName: "Fazzadwr",
+      type: "article",
+      locale: "en_US",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Fazzadwr`,
+      description,
+      images: [image.url],
+    },
+  };
+}
 
 const ptComponents = {
   types: {
@@ -145,11 +228,11 @@ export default async function ProjectPage({ params }: Props) {
           <section className="pt-32 pb-12 px-6 max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8">
-              <h1 className="text-6xl md:text-8xl font-semibold mb-4 tracking-tighter leading-none">
+              <h1 className="text-5xl sm:text-6xl md:text-8xl font-semibold mb-4 tracking-tighter leading-none break-words">
                 {project.title}
               </h1>
               {project.shortDescription && (
-                <p className="text-xl md:text-2xl text-stone-500 dark:text-zinc-300 font-medium max-w-3xl">
+                <p className="text-xl md:text-2xl text-stone-600 dark:text-zinc-300 font-medium max-w-3xl">
                   {project.shortDescription}
                 </p>
               )}
@@ -168,9 +251,9 @@ export default async function ProjectPage({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 py-8 mb-16 border-t border-b border-transparent md:border-stone-200 md:dark:border-white/10">
               {/* Role */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Role
-                </h3>
+                </h2>
                 <div className="flex flex-col gap-1">
                   {project.roles?.length > 0 ? (
                     project.roles.map((role: string) => (
@@ -182,7 +265,7 @@ export default async function ProjectPage({ params }: Props) {
                       </span>
                     ))
                   ) : (
-                    <span className="text-stone-400 dark:text-zinc-500 italic">
+                    <span className="text-stone-500 dark:text-zinc-500 italic">
                       N/A
                     </span>
                   )}
@@ -191,12 +274,12 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Timeline */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Timeline
-                </h3>
+                </h2>
                 <p className="text-stone-600 dark:text-zinc-300 font-medium">
                   {project.timeline || (
-                    <span className="text-stone-400 dark:text-zinc-500 italic">
+                    <span className="text-stone-500 dark:text-zinc-500 italic">
                       N/A
                     </span>
                   )}
@@ -205,12 +288,12 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Company */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Company
-                </h3>
+                </h2>
                 <p className="text-stone-600 dark:text-zinc-300 font-medium">
                   {project.company || (
-                    <span className="text-stone-400 dark:text-zinc-500 italic">
+                    <span className="text-stone-500 dark:text-zinc-500 italic">
                       N/A
                     </span>
                   )}
@@ -219,16 +302,16 @@ export default async function ProjectPage({ params }: Props) {
 
               {/* Tools */}
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-zinc-200">
                   Tools
-                </h3>
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   {project.technologies?.length > 0 ? (
                     <p className="text-stone-600 dark:text-zinc-300 font-medium">
                       {project.technologies.join(", ")}
                     </p>
                   ) : (
-                    <span className="text-stone-400 dark:text-zinc-500 italic">
+                    <span className="text-stone-500 dark:text-zinc-500 italic">
                       N/A
                     </span>
                   )}

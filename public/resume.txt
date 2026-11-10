@@ -60,7 +60,7 @@ portfolio-site/
 │   └── env.ts                  → Sanity env vars
 │
 ├── context/                    → React Context (ZoomContext)
-├── public/                     → Aset statis (poster hero, PDF CV, gambar project, thumbnail)
+├── public/                     → Aset statis (PDF CV, gambar project, OG image)
 └── types/                      → TypeScript type definitions
 
 
@@ -203,11 +203,13 @@ Document type: "project" — field yang didefinisikan:
       • Title default + template ("%s | Fazzadwr")
       • Description, metadataBase (https://fazzadwr.site)
       • Google Search Console verification
-      • Open Graph: title, description, URL, siteName, thumbnail (1200x630)
-      • Twitter Card: summary_large_image dengan thumbnail
+      • Open Graph: title, description, URL, siteName, gambar /og.jpg (1200x630)
+      • Twitter Card: summary_large_image dengan /og.jpg
+      • Halaman project: generateMetadata memakai judul, shortDescription, dan
+        mainImage project (1200x630 crop dari Sanity); project NDA memakai /og.jpg
   - Sitemap: app/sitemap.ts → auto-generate /sitemap.xml
   - Robots: app/robots.ts → konfigurasi crawling
-  - Thumbnail: /public/thumbnail.jpg (~120KB, 1200x630px)
+  - OG image: /public/og.jpg (~85KB, 1200x630px, desain Hero 3D + DESIGNING SYSTEMS)
 
 
 ----------------------------------------------------------------
@@ -236,7 +238,7 @@ Document type: "project" — field yang didefinisikan:
 
   hero/               → Poster statis scene 3D Hero (desktop, tablet, mobile; WebP)
   UIUX_FazzaDwi.pdf   → CV/Resume yang bisa didownload
-  thumbnail.jpg       → OG image untuk social media preview (~120KB, 1200x630)
+  og.jpg              → OG image default untuk link preview (~85KB, 1200x630)
   projects/, new_work_category/, profile_section/ → Gambar section & cover
 
 
