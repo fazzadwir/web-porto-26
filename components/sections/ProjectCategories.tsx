@@ -26,6 +26,8 @@ const categories: {
   href: string;
   bg: string;
   ink: string;
+  /** Description color when the 90%-opacity ink can't reach 4.5:1 on this bg (small text). */
+  descriptionInk?: string;
   assets: Asset[];
 }[] = [
   {
@@ -33,7 +35,10 @@ const categories: {
     description: "Dashboards, apps and design systems built around how people actually work.",
     href: "/work?section=interface",
     bg: "#666bea",
-    ink: "#f7f5f2",
+    // Deep purple ink: title hsl(240 60% 20%) = 3.9:1 (large text, needs 3:1);
+    // description hsl(240 60% 8%) = 4.6:1 (small text, needs 4.5:1). White was 3.5:1.
+    ink: "#141452",
+    descriptionInk: "#080821",
     assets: [
       {
         src: "/projects/interface-design.png",
@@ -135,7 +140,10 @@ export default function ProjectCategories() {
                     <span>{category.title[0]}</span>
                     <span>{category.title[1]}</span>
                   </h3>
-                  <p className="mt-[3cqw] max-w-[92%] text-[3cqw] leading-snug opacity-90">
+                  <p
+                    className={`mt-[3cqw] max-w-[92%] text-[3cqw] leading-snug ${category.descriptionInk ? "" : "opacity-90"}`}
+                    style={category.descriptionInk ? { color: category.descriptionInk } : undefined}
+                  >
                     {category.description}
                   </p>
                 </div>
