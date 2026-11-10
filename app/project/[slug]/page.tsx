@@ -9,6 +9,7 @@ import { ZoomProvider } from "@/context/ZoomContext";
 import ZoomableImage from "@/components/ui/ZoomableImage";
 import ExploreMoreWork from "@/components/ui/ExploreMoreWork";
 import ProjectThemeWrapper from "@/components/project/ProjectThemeWrapper";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
 
@@ -16,6 +17,75 @@ export const revalidate = 60;
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+const SITE_OG = { url: "/og.jpg", width: 1200, height: 630, alt: "Fazza Dwi Riandy, UI/UX Designer" };
+
+/** 1200×630 JPEG of the project's main image (Sanity crops around its hotspot). */
+function ogImageFor(mainImage: unknown, alt: string) {
+  if (!mainImage) return null;
+  try {
+    // urlFor returns a full builder for Sanity assets and a minimal stub for plain URLs (mock data)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const b: any = urlFor(mainImage);
+    const url: string =
+      typeof b.height === "function"
+        ? b.width(1200).height(630).fit("crop").format("jpg").quality(80).url()
+        : b.url();
+    return url ? { url, width: 1200, height: 630, alt } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Link previews (WhatsApp, LinkedIn, X…) show the project's own title, summary and thumbnail. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let project: any = null;
+  if (isSanityConfigured) {
+    try {
+      project = await client.fetch(
+        `*[_type == "project" && slug.current == $slug][0]{ title, shortDescription, projectOverview, mainImage, status }`,
+        { slug },
+        { next: { revalidate } },
+      );
+    } catch {
+      // fall back to mock data below
+    }
+  }
+  if (!project) project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
+  if (!project) return {};
+
+  const isPrivate = project.status === "private";
+  const title: string = project.title;
+  const description: string | undefined = isPrivate
+    ? "This project is under NDA. Get in touch to see the full case study."
+    : project.shortDescription || project.projectOverview?.slice(0, 160);
+  // NDA projects keep the generic site image so their visuals don't leak through link previews
+  const image = (!isPrivate && ogImageFor(project.mainImage, title)) || SITE_OG;
+  const url = `/project/${slug}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: `${title} | Fazzadwr`,
+      description,
+      url,
+      siteName: "Fazzadwr",
+      type: "article",
+      locale: "en_US",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Fazzadwr`,
+      description,
+      images: [image.url],
+    },
+  };
+}
 
 const ptComponents = {
   types: {

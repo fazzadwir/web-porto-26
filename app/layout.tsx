@@ -27,10 +27,10 @@ export const metadata: Metadata = {
     siteName: "Fazzadwr",
     images: [
       {
-        url: "/thumbnail.jpg",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Fazzadwr Portfolio Thumbnail",
+        alt: "Fazza Dwi Riandy, UI/UX Designer: Designing Systems",
       },
     ],
     locale: "en_US",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     title: "Fazzadwr | UI/UX Designer Portfolio",
     description:
       "Explore my portfolio where I bridge complex design systems with pixel-perfect React and Next.js development.",
-    images: ["/thumbnail.jpg"],
+    images: ["/og.jpg"],
   },
 };
 
