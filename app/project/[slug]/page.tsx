@@ -20,13 +20,13 @@ type Props = {
 
 const SITE_OG = { url: "/og.jpg", width: 1200, height: 630, alt: "Fazza Dwi Riandy, UI/UX Designer" };
 
-/** 1200×630 JPEG of the project's main image (Sanity crops around its hotspot). */
-function ogImageFor(mainImage: unknown, alt: string) {
-  if (!mainImage) return null;
+/** 1200×630 JPEG of a project image (Sanity crops around its hotspot); null if it has no asset. */
+function ogImageFor(source: unknown, alt: string) {
+  if (!source) return null;
   try {
     // urlFor returns a full builder for Sanity assets and a minimal stub for plain URLs (mock data)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const b: any = urlFor(mainImage);
+    const b: any = urlFor(source);
     const url: string =
       typeof b.height === "function"
         ? b.width(1200).height(630).fit("crop").format("jpg").quality(80).url()
@@ -45,7 +45,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (isSanityConfigured) {
     try {
       project = await client.fetch(
-        `*[_type == "project" && slug.current == $slug][0]{ title, shortDescription, projectOverview, mainImage, status }`,
+        `*[_type == "project" && slug.current == $slug][0]{
+          title, shortDescription, projectOverview, status,
+          mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
+        }`,
         { slug },
         { next: { revalidate } },
       );
@@ -61,8 +64,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description: string | undefined = isPrivate
     ? "This project is under NDA. Get in touch to see the full case study."
     : project.shortDescription || project.projectOverview?.slice(0, 160);
-  // NDA projects keep the generic site image so their visuals don't leak through link previews
-  const image = (!isPrivate && ogImageFor(project.mainImage, title)) || SITE_OG;
+  // First image that appears on the page, in page order; the generic site image only when the
+  // project has none. NDA projects always keep the site image so their visuals don't leak.
+  const pageImages: unknown[] = [
+    project.mainImage,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...(project.body || []).filter((b: any) => b?._type === "image"),
+    project.showcaseImage1,
+    ...(project.showcaseImagesTwoColumn || []),
+    project.showcaseImageLast,
+  ];
+  const image =
+    (!isPrivate && pageImages.map((img) => ogImageFor(img, title)).find(Boolean)) || SITE_OG;
   const url = `/project/${slug}`;
 
   return {
