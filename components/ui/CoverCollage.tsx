@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, MotionConfig } from "framer-motion";
 import { kineticsOvershoot } from "@/lib/kinetics-motion";
@@ -25,7 +26,22 @@ interface CoverCollageProps {
  * The 2880×770 frame always fills the width; below ~1200px it keeps a 320px min height
  * and is cropped from the centre (like the old object-cover PNG).
  */
+// Never hold the cover hidden longer than this on a slow connection
+const MAX_WAIT_MS = 2500;
+
 export default function CoverCollage({ bg, items, label }: CoverCollageProps) {
+  // Entrance waits until every mockup has loaded; otherwise on a cold cache the motion
+  // plays on empty boxes and the images pop in afterwards.
+  const [loaded, setLoaded] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
+  const ready = timedOut || loaded >= items.length;
+  const markLoaded = () => setLoaded((n) => n + 1);
+
+  useEffect(() => {
+    const id = setTimeout(() => setTimedOut(true), MAX_WAIT_MS);
+    return () => clearTimeout(id);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -39,7 +55,7 @@ export default function CoverCollage({ bg, items, label }: CoverCollageProps) {
             <motion.div
               key={item.src + i}
               initial={{ opacity: 0, y: item.from === "top" ? -80 : 80 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={ready ? { opacity: 1, y: 0 } : undefined}
               transition={{ ...kineticsOvershoot, delay: 0.1 + i * 0.08 }}
               className={`pointer-events-none absolute ${item.className}`}
             >
@@ -56,6 +72,8 @@ export default function CoverCollage({ bg, items, label }: CoverCollageProps) {
                   height={item.h}
                   // Every item sits in the above-the-fold cover, so none should lazy-load
                   priority
+                  onLoad={markLoaded}
+                  onError={markLoaded}
                   sizes="(min-width: 1200px) 37vw, 450px"
                   className="h-auto w-full"
                 />
