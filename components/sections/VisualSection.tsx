@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { kineticsOvershoot, kineticsPress, kineticsSpring } from "@/lib/kinetics-motion";
-import { urlFor } from "@/lib/sanity";
+import { kineticsOvershoot, kineticsPress, kineticsSpring, staggerDelay } from "@/lib/kinetics-motion";
+import { getCardImageUrl } from "@/lib/project-image";
 import CoverCollage, { type CollageItem } from "@/components/ui/CoverCollage";
 import { getProjectSection, getSubcategoryFilters } from "@/lib/project-category";
 import WorkProjectCard from "@/components/ui/WorkProjectCard";
@@ -18,6 +18,8 @@ interface Project {
   subcategory?: string;
   status?: string;
   section?: string;
+  /** Blurred preview (Sanity LQIP data URL) shown while the card image loads */
+  lqip?: string | null;
 }
 
 const VB = "/projects/visual-design-bg";
@@ -38,15 +40,6 @@ interface VisualSectionProps {
   projects: Project[];
 }
 
-function getImageUrl(mainImage: any): string | null {
-  if (!mainImage) return null;
-  if (mainImage?.asset?.url) return mainImage.asset.url;
-  try {
-    return urlFor(mainImage).width(1200).quality(90).url();
-  } catch {
-    return null;
-  }
-}
 
 export default function VisualSection({ projects }: VisualSectionProps) {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -193,7 +186,7 @@ function VisualGrid({ projects }: { projects: Project[] }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
       {projects.map((project, index) => {
         const isPrivate = project.status === "private";
-        const imageUrl = getImageUrl(project.mainImage);
+        const imageUrl = getCardImageUrl(project.mainImage);
         const bg = bgColors[index % bgColors.length];
 
         return (
@@ -201,12 +194,13 @@ function VisualGrid({ projects }: { projects: Project[] }) {
             key={project._id}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...kineticsOvershoot, delay: index * 0.06 }}
+            transition={{ ...kineticsOvershoot, delay: staggerDelay(index) }}
           >
             <WorkProjectCard
               title={project.title}
               slug={project.slug.current}
               imageUrl={imageUrl}
+              blurDataURL={project.lqip ?? undefined}
               bg={bg}
               isPrivate={isPrivate}
             />

@@ -21,6 +21,7 @@ export default async function WorkPage() {
     slug,
     status,
     mainImage,
+    "lqip": mainImage.asset->metadata.lqip,
     category,
     categories,
     subcategory,

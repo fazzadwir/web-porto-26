@@ -20,8 +20,8 @@
 
 ## 4. Grid projek dan aset (design 10–12)
 
-- [ ] 4.1 Tambahkan helper delay stagger (`Math.min(index, 5) * 0.06`) di `lib/kinetics-motion.ts` dan pakai di grid `InterfaceSection`, `VisualSection`, dan `MotionSection`. Verifikasi: section dengan lebih dari 6 kartu memulai animasi kartu terakhir dalam ≤ 0.4 detik (cek di DevTools Animations panel).
-- [ ] 4.2 Satukan `getImageUrl` ketiga section ke satu helper (`width(1600).quality(80).auto("format")`), tambahkan `"lqip": mainImage.asset->metadata.lqip` ke query `/work`, dan teruskan sebagai `blurDataURL` + `placeholder="blur"` di `WorkProjectCard` (tanpa LQIP tetap warna latar). Verifikasi: dengan throttling "Slow 4G", kartu menampilkan pratinjau buram sebelum gambar penuh; kartu private tetap buram dan berlabel; di desktop DPR 2, gambar kartu yang diunduh lebarnya ≤ 800px (cek tab Network).
+- [x] 4.1 Tambahkan helper delay stagger (`Math.min(index, 5) * 0.06`) di `lib/kinetics-motion.ts` dan pakai di grid `InterfaceSection`, `VisualSection`, dan `MotionSection`. Verifikasi: section dengan lebih dari 6 kartu memulai animasi kartu terakhir dalam ≤ 0.4 detik (cek di DevTools Animations panel).
+- [x] 4.2 Satukan `getImageUrl` ketiga section ke satu helper (`width(1600).quality(80).auto("format")`), tambahkan `"lqip": mainImage.asset->metadata.lqip` ke query `/work`, dan teruskan sebagai `blurDataURL` + `placeholder="blur"` di `WorkProjectCard` (tanpa LQIP tetap warna latar). Verifikasi: dengan throttling "Slow 4G", kartu menampilkan pratinjau buram sebelum gambar penuh; kartu private tetap buram dan berlabel; di desktop DPR 2, gambar kartu yang diunduh lebarnya ≤ 800px (cek tab Network).
 - [ ] 4.3 Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,motion_design_bg}` ke WebP dengan alpha (kualitas 80–85), perbarui `COVER_ITEMS` di ketiga section, lalu hapus PNG lama. Verifikasi: total ukuran file baru per folder ≤ 30% dari sebelumnya (`du -b`); screenshot cover sebelum dan sesudah tidak menunjukkan perbedaan yang terlihat dan tepi transparan tetap transparan.
 
 ## 5. Verifikasi integrasi
