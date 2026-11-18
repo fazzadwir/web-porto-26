@@ -2,19 +2,19 @@
 
 ## 1. Persiapan
 
-- [ ] 1.1 Jalankan `npm ci` lalu `npx next build`, dan catat simbol route awal (`/work` dan `/project/[slug]` diharapkan `ƒ`) sebagai pembanding. Verifikasi: output build tersimpan di catatan PR.
+- [x] 1.1 Jalankan `npm ci` lalu `npx next build`, dan catat simbol route awal (`/work` dan `/project/[slug]` diharapkan `ƒ`) sebagai pembanding. Verifikasi: output build tersimpan di catatan PR.
 
 ## 2. Cache hasil render di Cloudflare (design 1–5)
 
-- [ ] 2.1 Isi `open-next.config.ts` dengan `incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })`, `queue: doQueue`, dan `enableCacheInterception: true`, tanpa tag cache; hapus komentar "ponytail". Verifikasi: `npx tsc --noEmit` lolos.
-- [ ] 2.2 Tambahkan ke `wrangler.jsonc` binding `r2_buckets` (`NEXT_INC_CACHE_R2_BUCKET`, `bucket_name: "web-portfolio-cache"`), `durable_objects.bindings` (`NEXT_CACHE_DO_QUEUE` → `DOQueueHandler`), dan `migrations` (`tag: "v1"`, `new_sqlite_classes: ["DOQueueHandler"]`). Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` tidak melaporkan error konfigurasi.
-- [ ] 2.3 Ganti baris Vercel di CLAUDE.md menjadi deploy Cloudflare Workers via OpenNext dari branch `main`, plus catatan bahwa deploy command harus `opennextjs-cloudflare deploy` dan butuh bucket R2 `web-portfolio-cache`. Verifikasi: CLAUDE.md tidak lagi menyebut Vercel sebagai platform deploy.
+- [x] 2.1 Isi `open-next.config.ts` dengan `incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })`, `queue: doQueue`, dan `enableCacheInterception: true`, tanpa tag cache; hapus komentar "ponytail". Verifikasi: `npx tsc --noEmit` lolos.
+- [x] 2.2 Tambahkan ke `wrangler.jsonc` binding `r2_buckets` (`NEXT_INC_CACHE_R2_BUCKET`, `bucket_name: "web-portfolio-cache"`), `durable_objects.bindings` (`NEXT_CACHE_DO_QUEUE` → `DOQueueHandler`), dan `migrations` (`tag: "v1"`, `new_sqlite_classes: ["DOQueueHandler"]`). Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` tidak melaporkan error konfigurasi.
+- [x] 2.3 Ganti baris Vercel di CLAUDE.md menjadi deploy Cloudflare Workers via OpenNext dari branch `main`, plus catatan bahwa deploy command harus `opennextjs-cloudflare deploy` dan butuh bucket R2 `web-portfolio-cache`. Verifikasi: CLAUDE.md tidak lagi menyebut Vercel sebagai platform deploy.
 
 ## 3. Halaman keluar dari mode dinamis (design 6–8)
 
-- [ ] 3.1 Buat helper pengambilan data Sanity yang memakai `MOCK_PROJECTS` hanya bila `isSanityConfigured` false dan melempar ulang error bila Sanity terkonfigurasi. Terapkan di `app/page.tsx`, `app/work/page.tsx`, dan `app/project/[slug]/page.tsx` (page + `generateMetadata`). Verifikasi: dengan project ID dikosongkan, `/work` lokal menampilkan data mock; dengan project ID palsu, render melempar error, bukan menampilkan mock.
+- [x] 3.1 Buat helper pengambilan data Sanity yang memakai `MOCK_PROJECTS` hanya bila `isSanityConfigured` false dan melempar ulang error bila Sanity terkonfigurasi. Terapkan di `app/page.tsx`, `app/work/page.tsx`, dan `app/project/[slug]/page.tsx` (page + `generateMetadata`). Verifikasi: dengan project ID dikosongkan, `/work` lokal menampilkan data mock; dengan project ID palsu, render melempar error, bukan menampilkan mock.
 - [ ] 3.2 Buat komponen skeleton `/work` (cover, judul + chip, grid 6 kartu `4/4.2`, CSS saja) dan pakai di `app/work/loading.tsx`. Verifikasi: dengan network throttling di dev, klik "Work" di FloatingNav langsung menampilkan skeleton.
-- [ ] 3.3 Hapus `searchParams` dari `app/work/page.tsx`; `WorkClient` membaca `section` lewat `useSearchParams()` di dalam `<Suspense>` dengan skeleton dari 3.2 sebagai fallback. Nilai tak dikenal jatuh ke `interface`, dan `replaceState` saat berganti section tetap jalan. Verifikasi: `next build` menandai `/work` sebagai statis/ISR (bukan `ƒ`); `/work?section=visual` membuka Visual, `?section=abc` membuka Interface, dan memilih Motion mengubah URL tanpa reload.
+- [x] 3.3 Hapus `searchParams` dari `app/work/page.tsx`; `WorkClient` membaca `section` lewat `useSearchParams()` di dalam `<Suspense>` dengan skeleton dari 3.2 sebagai fallback. Nilai tak dikenal jatuh ke `interface`, dan `replaceState` saat berganti section tetap jalan. Verifikasi: `next build` menandai `/work` sebagai statis/ISR (bukan `ƒ`); `/work?section=visual` membuka Visual, `?section=abc` membuka Interface, dan memilih Motion mengubah URL tanpa reload.
 - [ ] 3.4 Tambahkan `generateStaticParams` di `app/project/[slug]/page.tsx` (ambil semua slug dari Sanity, kembalikan `[]` kalau gagal), dan buat `app/project/[slug]/loading.tsx` (blok judul + hero). Verifikasi: `next build` menandai `/project/[slug]` sebagai SSG/ISR (`●`) dengan slug yang ter-prerender; `/project/tidak-ada` menampilkan halaman 404 projek.
 
 ## 4. Grid projek dan aset (design 10–12)

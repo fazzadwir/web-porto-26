@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import WorkNav, { WorkSection } from "@/components/ui/WorkNav";
 import InterfaceSection from "@/components/sections/InterfaceSection";
 import VisualSection from "@/components/sections/VisualSection";
@@ -23,14 +24,19 @@ interface Project {
 
 interface WorkClientProps {
   projects: Project[];
-  initialSection?: WorkSection;
 }
 
-export default function WorkClient({
-  projects,
-  initialSection = "interface",
-}: WorkClientProps) {
-  const [activeSection, setActiveSection] = useState<WorkSection>(initialSection);
+/** `?section=visual|motion` opens that section; anything else falls back to interface. */
+function parseSection(value: string | null): WorkSection {
+  const section = value?.toLowerCase();
+  return section === "visual" || section === "motion" ? section : "interface";
+}
+
+export default function WorkClient({ projects }: WorkClientProps) {
+  const searchParams = useSearchParams();
+  const [activeSection, setActiveSection] = useState<WorkSection>(() =>
+    parseSection(searchParams.get("section")),
+  );
 
   const handleSectionChange = (section: WorkSection) => {
     setActiveSection(section);

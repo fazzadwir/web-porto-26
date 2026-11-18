@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import WorkClient from "./WorkClient";
-import { client } from "@/lib/sanity";
-import { isSanityConfigured } from "@/lib/env";
+import WorkSkeleton from "@/components/ui/WorkSkeleton";
+import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import type { Metadata } from "next";
 
@@ -12,18 +13,8 @@ export const metadata: Metadata = {
     "Explore my work across Interface Design, Visual Design, and Motion Design — crafted with precision and purpose.",
 };
 
-interface WorkPageProps {
-  searchParams: Promise<{ section?: string }>;
-}
-
-export default async function WorkPage({ searchParams }: WorkPageProps) {
-  const resolvedSearchParams = await searchParams;
-  const sectionParam = resolvedSearchParams?.section?.toLowerCase();
-  const initialSection =
-    sectionParam === "visual" || sectionParam === "motion"
-      ? sectionParam
-      : "interface";
-
+// Static + ISR: the ?section= param is read on the client (WorkClient), so one cached page serves all sections.
+export default async function WorkPage() {
   const query = `*[_type == "project"] | order(publishedAt desc) {
     _id,
     title,
@@ -36,23 +27,12 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
     section
   }`;
 
-  let projects = MOCK_PROJECTS;
-
-  if (isSanityConfigured) {
-    try {
-      const data = await client.fetch(query, {}, { next: { revalidate } });
-      if (Array.isArray(data) && data.length > 0) {
-        projects = data;
-      }
-    } catch (error) {
-      console.warn("Could not fetch projects from Sanity, using mock data:", error);
-    }
-  }
+  const projects = await fetchContent<unknown[]>(query, {}, () => MOCK_PROJECTS);
 
   return (
-    <WorkClient
-      projects={projects as any}
-      initialSection={initialSection}
-    />
+    // useSearchParams needs a Suspense boundary on a static route; the skeleton is what the cached HTML holds.
+    <Suspense fallback={<WorkSkeleton />}>
+      <WorkClient projects={projects as any} />
+    </Suspense>
   );
 }

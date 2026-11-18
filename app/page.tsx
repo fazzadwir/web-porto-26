@@ -1,5 +1,4 @@
-import { client } from "@/lib/sanity";
-import { isSanityConfigured } from "@/lib/env";
+import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import PortfolioWrapper from "@/components/ui/PortfolioWrapper";
 
@@ -24,18 +23,7 @@ export default async function Home() {
     showcaseImageLast
   }`;
 
-  let projects = MOCK_PROJECTS;
-
-  if (isSanityConfigured) {
-    try {
-      const data = await client.fetch(query, {}, { next: { revalidate } });
-      if (Array.isArray(data) && data.length > 0) {
-        projects = data;
-      }
-    } catch (error) {
-      console.warn("Could not fetch projects from Sanity, using mock data:", error);
-    }
-  }
+  const projects = await fetchContent<unknown[]>(query, {}, () => MOCK_PROJECTS);
 
   return (
     <main className="min-h-screen bg-zinc-800">

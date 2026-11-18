@@ -1,5 +1,5 @@
-import { client, urlFor } from "@/lib/sanity";
-import { isSanityConfigured } from "@/lib/env";
+import { urlFor } from "@/lib/sanity";
+import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
@@ -41,22 +41,14 @@ function ogImageFor(source: unknown, alt: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let project: any = null;
-  if (isSanityConfigured) {
-    try {
-      project = await client.fetch(
-        `*[_type == "project" && slug.current == $slug][0]{
-          title, shortDescription, projectOverview, status,
-          mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
-        }`,
-        { slug },
-        { next: { revalidate } },
-      );
-    } catch {
-      // fall back to mock data below
-    }
-  }
-  if (!project) project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
+  const project: any = await fetchContent(
+    `*[_type == "project" && slug.current == $slug][0]{
+      title, shortDescription, projectOverview, status,
+      mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
+    }`,
+    { slug },
+    () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null,
+  );
   if (!project) return {};
 
   const isPrivate = project.status === "private";
@@ -152,33 +144,16 @@ export default async function ProjectPage({ params }: Props) {
     status
   }`;
 
-  let project: any = null;
-  let allProjects: any[] = [];
-
-  if (isSanityConfigured) {
-    try {
-      const [fetchedProject, fetchedAll] = await Promise.all([
-        client.fetch(query, { slug }, { next: { revalidate } }),
-        client.fetch(
-          `*[_type == "project"] | order(publishedAt desc) {
-            _id, title, slug, status, mainImage, category, categories
-          }`,
-          {},
-          { next: { revalidate } },
-        ),
-      ]);
-      project = fetchedProject;
-      allProjects = fetchedAll || [];
-    } catch (err) {
-      console.warn("Could not fetch project from Sanity, using mock data:", err);
-    }
-  }
-
-  if (!project) {
-    project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
-    allProjects = MOCK_PROJECTS;
-  }
-
+  const [project, allProjects]: [any, any[]] = await Promise.all([
+    fetchContent(query, { slug }, () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null),
+    fetchContent(
+      `*[_type == "project"] | order(publishedAt desc) {
+        _id, title, slug, status, mainImage, category, categories
+      }`,
+      {},
+      () => MOCK_PROJECTS,
+    ),
+  ]);
 
   if (!project) notFound();
 
