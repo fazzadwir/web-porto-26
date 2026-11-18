@@ -29,7 +29,7 @@ const MD = "/new_work_category/motion_design";
 const COVER_ITEMS: CollageItem[] = [
   { src: `${MD}/MD-shape-green.webp`, w: 1372, h: 1372, className: "-left-[14.3%] -top-[30.1%] w-[50.1%] -rotate-[34deg]", from: "bottom" },
   { src: `${MD}/MD-shape-pink.webp`, w: 1458, h: 1480, className: "left-[27.05%] -top-[47.3%] w-[42%] -rotate-[18deg]", from: "top" },
-  { src: "/projects/motion_design_bg/shape-purple.png", w: 1797, h: 1797, className: "left-[28.6%] top-[1.7%] w-[60.3%]", from: "bottom" },
+  { src: "/projects/motion_design_bg/shape-purple.webp", w: 1797, h: 1797, className: "left-[28.6%] top-[1.7%] w-[60.3%]", from: "bottom" },
   { src: `${MD}/MD-shape-orange.webp`, w: 1008, h: 1008, className: "left-[72.3%] -top-[22.6%] w-[40.8%]", from: "top" },
 ];
 

@@ -26,12 +26,12 @@ const IB = "/projects/interface-design-bg";
 
 // Positions measured from the 2880×770 cover export (left/top/width in %).
 const COVER_ITEMS: CollageItem[] = [
-  { src: `${IB}/mockup-1.png`, w: 975, h: 1646, className: "-left-[1.3%] top-[18.5%] w-[33.9%]", from: "bottom" },
-  { src: `${IB}/mockup-2.png`, w: 705, h: 1305, className: "left-[17.45%] -top-[57.9%] w-[24.2%]", from: "top" },
-  { src: `${IB}/mockup-mid-top.png`, w: 1058, h: 979, className: "left-[34.9%] -top-[49.2%] w-[36.7%]", from: "top" },
-  { src: `${IB}/mockup-mid-bottom.png`, w: 1030, h: 937, className: "left-[35.05%] top-[29.7%] w-[35.7%]", from: "bottom" },
-  { src: `${IB}/mockup-5.png`, w: 975, h: 1646, className: "left-[62.7%] -top-[62%] w-[33.6%]", from: "top" },
-  { src: `${IB}/mockup-6.png`, w: 705, h: 1305, className: "left-[81.3%] top-[20.4%] w-[24.3%]", from: "bottom" },
+  { src: `${IB}/mockup-1.webp`, w: 975, h: 1646, className: "-left-[1.3%] top-[18.5%] w-[33.9%]", from: "bottom" },
+  { src: `${IB}/mockup-2.webp`, w: 705, h: 1305, className: "left-[17.45%] -top-[57.9%] w-[24.2%]", from: "top" },
+  { src: `${IB}/mockup-mid-top.webp`, w: 1058, h: 979, className: "left-[34.9%] -top-[49.2%] w-[36.7%]", from: "top" },
+  { src: `${IB}/mockup-mid-bottom.webp`, w: 1030, h: 937, className: "left-[35.05%] top-[29.7%] w-[35.7%]", from: "bottom" },
+  { src: `${IB}/mockup-5.webp`, w: 975, h: 1646, className: "left-[62.7%] -top-[62%] w-[33.6%]", from: "top" },
+  { src: `${IB}/mockup-6.webp`, w: 705, h: 1305, className: "left-[81.3%] top-[20.4%] w-[24.3%]", from: "bottom" },
 ];
 
 interface InterfaceSectionProps {

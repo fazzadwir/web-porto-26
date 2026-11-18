@@ -60,10 +60,10 @@ Gambar kartu projek SHALL diunduh dengan resolusi paling besar dua kali lebar ta
 - **THEN** lebar gambar yang diunduh tidak lebih dari 800px
 
 ### Requirement: Aset cover ringan
-Gambar cover collage di setiap section `/work` SHALL berukuran total paling besar 30% dari ukuran sebelumnya, tanpa perubahan tampilan yang terlihat dan tanpa kehilangan transparansi.
+File sumber gambar cover collage di setiap section `/work` SHALL berukuran total paling besar 50% dari ukuran sebelumnya, tanpa perubahan tampilan yang terlihat, tanpa menurunkan resolusi, dan tanpa kehilangan transparansi.
 
 #### Scenario: Cover Interface Design
-- **GIVEN** total enam gambar cover Interface Design sebelumnya sekitar 4.5 MB
+- **GIVEN** total enam file sumber cover Interface Design sebelumnya sekitar 4.6 MB
 - **WHEN** pengunjung membuka section Interface Design
-- **THEN** total file sumber gambar cover yang dimuat paling besar sekitar 1.35 MB
+- **THEN** total file sumber gambar cover yang dimuat paling besar sekitar 2.3 MB
 - **AND** tepi transparan mockup tetap transparan di atas latar cover

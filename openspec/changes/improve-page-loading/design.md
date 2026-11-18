@@ -98,6 +98,8 @@ Delay menjadi `Math.min(index, 5) * 0.06` (paling lama 0.3 detik, di bawah batas
 ### 12. Kompres cover
 Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,motion_design_bg}` ke WebP lossy dengan alpha, kualitas sekitar 80–85, lewat konversi sekali jalan (misalnya `cwebp` atau `sharp` lewat `npx`, tanpa dependency baru di `package.json`). Referensi di `COVER_ITEMS` ketiga section diperbarui, dan PNG lama dihapus. Kenapa WebP dan bukan AVIF: dukungan alpha dan kecepatan decode WebP lebih konsisten, dan aset lain di `public/new_work_category` sudah WebP. `next/image` tetap bisa menyajikan AVIF ke browser yang mendukungnya.
 
+**Temuan saat implementasi:** `next/image` sudah mengonversi cover saat disajikan, jadi pengunjung menerima sekitar 640 KB untuk cover Interface di DPR 2, bukan PNG 4.6 MB. Manfaat kompresi sumber terutama di konversi pertama Cloudflare Images serta ukuran repo dan deploy. Mockup Interface (screenshot UI yang padat detail) hanya turun ke sekitar 49% dengan WebP q82 tanpa menurunkan resolusi, sehingga target dilonggarkan jadi ≤ 50% (disetujui pemilik). AVIF (20%) tidak dipakai karena dukungannya sebagai input Cloudflare Images belum dipastikan.
+
 ## Risks / Trade-offs
 
 - **[Risiko] Deploy command di Workers Builds tidak mengisi cache.** Halaman statis tetap MISS dan regenerasi tidak terpicu. → **Mitigasi:** tugas eksplisit untuk mengecek atau mengubah deploy command, lalu verifikasi header `x-nextjs-cache: HIT` setelah deploy.
@@ -105,7 +107,7 @@ Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,mot
 - **[Risiko] Ada API dinamis lain yang membuat `/project/[slug]` tetap dinamis.** → **Mitigasi:** sama, cek simbol route di output build.
 - **[Trade-off] Konten baru bisa telat sekitar 1–2 menit.** Ini sudah disetujui pemilik.
 - **[Trade-off] Cache kosong + Sanity mati = halaman error.** Sebelumnya yang tampil adalah data mock. Dipilih karena data mock di produksi menyesatkan pengunjung.
-- **[Risiko] Kompresi lossy menurunkan kualitas mockup.** → **Mitigasi:** bandingkan visual cover sebelum dan sesudah. Naikkan kualitas per file kalau terlihat artefak, selama total masih ≤ 30%.
+- **[Risiko] Kompresi lossy menurunkan kualitas mockup.** → **Mitigasi:** bandingkan visual cover sebelum dan sesudah. Naikkan kualitas per file kalau terlihat artefak, selama total masih ≤ 50%.
 - **[Risiko] Durable Object pertama kali di akun.** Migration `v1` wajib ada di `wrangler.jsonc`, kalau tidak deploy gagal. → **Mitigasi:** jalankan `npm run preview` secara lokal sebelum push.
 
 ## Migration Plan

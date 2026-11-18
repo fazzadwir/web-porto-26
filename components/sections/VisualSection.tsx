@@ -28,10 +28,10 @@ const VD = "/new_work_category/visual_design";
 // Positions measured from the 2880×770 cover export (left/top/width in %).
 // Stickers reuse the homepage category assets.
 const COVER_ITEMS: CollageItem[] = [
-  { src: `${VB}/kesaktian-pancasila.png`, w: 663, h: 768, className: "-left-[1.84%] top-[31.7%] w-[23.1%]", from: "bottom" },
+  { src: `${VB}/kesaktian-pancasila.webp`, w: 663, h: 768, className: "-left-[1.84%] top-[31.7%] w-[23.1%]", from: "bottom" },
   { src: `${VD}/VD-logo-frog.webp`, w: 970, h: 590, className: "left-[7.95%] -top-[26.1%] w-[31.76%]", from: "top" },
   { src: `${VD}/VP-logo-onmeeting.webp`, w: 926, h: 926, className: "left-[21.07%] top-[41.75%] w-[26%]", from: "bottom" },
-  { src: `${VB}/hari-bumi.png`, w: 712, h: 808, className: "left-[46.7%] top-[17%] w-[25.2%]", from: "bottom" },
+  { src: `${VB}/hari-bumi.webp`, w: 712, h: 808, className: "left-[46.7%] top-[17%] w-[25.2%]", from: "bottom" },
   { src: `${VD}/VD-logo-cp.webp`, w: 958, h: 858, className: "left-[64.89%] -top-[27.1%] w-[26.68%]", from: "top" },
   { src: `${VD}/VD-logo-cloudra.webp`, w: 774, h: 808, className: "left-[80.63%] top-[38%] w-[21.68%]", from: "bottom" },
 ];
