@@ -7,17 +7,24 @@ Mengatur apa yang dilihat pengunjung selama halaman dan daftar projek sedang dim
 ## ADDED Requirements
 
 ### Requirement: Feedback instan saat navigasi
-Saat pengunjung berpindah ke `/work` atau `/project/<slug>` dan kontennya belum siap, sistem SHALL langsung menampilkan kerangka (skeleton) yang mengikuti tata letak halaman tujuan, sampai konten asli siap.
+Saat pengunjung mengklik item navigasi utama atau kartu projek dan halaman tujuan belum siap, elemen yang diklik SHALL langsung menampilkan indikator loading sampai halaman tujuan tampil.
 
-#### Scenario: Klik Work di navigasi saat cache kosong
-- **GIVEN** `/work` belum ada di cache (misalnya tepat setelah deploy)
+#### Scenario: Klik Work di navigasi saat respons lambat
+- **GIVEN** halaman `/work` belum tersedia di browser dan server merespons lambat
 - **WHEN** pengunjung mengklik "Work" di navigasi
-- **THEN** kerangka halaman `/work` (area cover, judul, dan grid kartu) langsung tampil
-- **AND** kerangka diganti konten asli begitu konten siap
+- **THEN** item "Work" langsung menampilkan indikator loading
+- **AND** indikator hilang begitu `/work` tampil
 
 #### Scenario: Membuka detail projek dari kartu
 - **WHEN** pengunjung mengklik kartu projek dan halaman detailnya belum siap
-- **THEN** kerangka halaman detail projek langsung tampil
+- **THEN** kartu yang diklik langsung meredup dan menampilkan indikator loading
+
+### Requirement: Kerangka halaman saat konten dimuat
+Saat halaman `/work` atau `/project/<slug>` dibuka tetapi kontennya belum bisa dirender, sistem SHALL menampilkan kerangka (skeleton) yang mengikuti tata letak halaman tersebut, bukan area kosong.
+
+#### Scenario: Membuka /work langsung lewat URL
+- **WHEN** pengunjung membuka `/work?section=visual` langsung di browser
+- **THEN** HTML awal berisi kerangka `/work` (area cover, judul, dan grid kartu) sampai section yang diminta dirender
 
 ### Requirement: Munculnya kartu projek tidak bergantung pada jumlah projek
 Animasi masuk kartu projek di `/work` SHALL dimulai untuk semua kartu dalam waktu paling lama 0.4 detik setelah grid tampil, berapa pun jumlah projeknya.

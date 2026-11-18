@@ -13,6 +13,25 @@ import type { Metadata } from "next";
 
 export const revalidate = 60;
 
+/**
+ * Prerender every published project at build time. New slugs still render on their first request
+ * (dynamicParams defaults to true) and are then cached. If Sanity is down during the build,
+ * prerender nothing rather than failing the build.
+ */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  try {
+    const slugs = await fetchContent<(string | null)[]>(
+      `*[_type == "project" && defined(slug.current)].slug.current`,
+      {},
+      () => MOCK_PROJECTS.map((p) => p.slug.current),
+    );
+    return slugs.filter((slug): slug is string => Boolean(slug)).map((slug) => ({ slug }));
+  } catch (err) {
+    console.warn("generateStaticParams: could not list project slugs, rendering on demand:", err);
+    return [];
+  }
+}
+
 // Define params type for Next.js 15
 type Props = {
   params: Promise<{ slug: string }>;

@@ -78,6 +78,15 @@ Ada dua file:
 
 Skeleton hanya memakai CSS (Tailwind `animate-pulse`), tanpa Framer Motion, supaya ringan. Komponen skeleton grid `/work` dipakai ulang sebagai fallback Suspense di keputusan 6.
 
+**Batasan yang ditemukan saat implementasi:** `loading.tsx` hanya tampil instan kalau browser sudah memegang kerangkanya dari prefetch. Kerangka itu datang di request yang sama dengan konten. Jadi saat request lambat, skeleton ikut lambat, dan link yang tidak di-prefetch (kartu projek, `prefetch={false}`) tidak memberi feedback apa pun. Skeleton tetap berguna untuk HTML awal dan streaming, tapi feedback klik ditangani keputusan 9a.
+
+### 9a. Indikator pending di link (`useLinkStatus`)
+Next menyediakan `useLinkStatus()`, yang mengembalikan `pending: true` selama navigasi dari sebuah `<Link>` berlangsung. Hook ini harus dipanggil dari komponen anak `<Link>`.
+- **Kartu projek:** komponen anak di dalam link overlay `WorkProjectCard` menampilkan lapisan redup dan spinner kecil saat `pending`.
+- **FloatingNav:** komponen anak di dalam tiap `MotionLink` menampilkan cincin berputar di sekitar ikon saat `pending`.
+- Indikator memakai CSS (`animate-spin`) dan muncul dengan jeda sekitar 100 ms lewat `transition-delay`, supaya tidak berkedip pada navigasi yang sudah instan karena prefetch.
+- **Alternatif yang ditolak:** menyalakan prefetch kartu (request membengkak seiring jumlah projek) dan prefetch saat hover (tidak membantu di layar sentuh).
+
 ### 10. Batas stagger kartu
 Delay menjadi `Math.min(index, 5) * 0.06` (paling lama 0.3 detik, di bawah batas 0.4 detik di spec). Nilai ini disatukan dalam satu helper di `lib/kinetics-motion.ts` dan dipakai ketiga section.
 

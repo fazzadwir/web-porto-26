@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import { useState, useRef, useEffect } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { kineticsPress, kineticsSpring } from "@/lib/kinetics-motion";
+import LinkPending from "@/components/ui/LinkPending";
 
 const MotionLink = motion.create(Link);
 
@@ -132,6 +133,7 @@ export default function FloatingNav() {
                   />
                 )}
                 <Icon className="w-4 h-4 md:w-5 md:h-5 relative z-10" />
+                <LinkPending variant="ring" />
               </MotionLink>
             );
           })

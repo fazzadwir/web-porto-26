@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check, Share2 } from "lucide-react";
 import { kineticsPress } from "@/lib/kinetics-motion";
+import LinkPending from "@/components/ui/LinkPending";
 
 interface WorkProjectCardProps {
   title: string;
@@ -67,7 +68,10 @@ export default function WorkProjectCard({ title, slug, imageUrl, bg, isPrivate }
 
       {/* Whole-card link sits under the share button (a button can't live inside an <a>) */}
       {!isPrivate && (
-        <Link href={href} prefetch={false} aria-label={`Open ${title}`} className="absolute inset-0 z-10" />
+        <Link href={href} prefetch={false} aria-label={`Open ${title}`} className="absolute inset-0 z-10">
+          {/* Dims the card with a spinner while the project page loads (it isn't prefetched) */}
+          <LinkPending variant="card" />
+        </Link>
       )}
 
       {/* Project name */}
