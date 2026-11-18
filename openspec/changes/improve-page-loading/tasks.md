@@ -27,7 +27,7 @@
 ## 5. Verifikasi integrasi
 
 - [ ] 5.1 Jalankan `npm run lint` dan `npx next build`, lalu bandingkan dengan catatan 1.1. Verifikasi: lint bersih; `/`, `/work`, `/project/[slug]`, `/contact`, `/experience`, dan `/toolkit` tidak ada yang bertanda `ƒ`.
-- [ ] 5.2 Jalankan `npm run preview` (Worker lokal dengan R2 dan DO lokal) dan request setiap halaman dua kali dengan `curl -I`. Verifikasi: request kedua bernilai `HIT` (`x-opennext-cache`, karena cache interception aktif) dan tidak ada `cache-control: no-store`.
+- [x] 5.2 Jalankan `npm run preview` (Worker lokal dengan R2 dan DO lokal) dan request setiap halaman dua kali dengan `curl -I`. Verifikasi: request kedua bernilai `HIT` (`x-opennext-cache`, karena cache interception aktif) dan tidak ada `cache-control: no-store`.
 
 ## Workflow follow-up
 
