@@ -12,7 +12,7 @@ Halaman home (`/`), daftar projek (`/work`), detail projek (`/project/<slug>`), 
 #### Scenario: Kunjungan ke halaman yang sudah ter-cache
 - **GIVEN** `/work` sudah pernah dirender dan tersimpan di cache
 - **WHEN** pengunjung membuka `/work`
-- **THEN** respons disajikan dari cache (header `x-nextjs-cache` bernilai `HIT` atau `STALE`)
+- **THEN** respons disajikan dari cache (header `x-opennext-cache` atau `x-nextjs-cache` bernilai `HIT` atau `STALE`)
 - **AND** respons tidak membawa `cache-control: no-store`
 
 #### Scenario: Halaman statis setelah deploy

@@ -102,7 +102,7 @@ Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,mot
 
 ## Risks / Trade-offs
 
-- **[Risiko] Deploy command di Workers Builds tidak mengisi cache.** Halaman statis tetap MISS dan regenerasi tidak terpicu. → **Mitigasi:** tugas eksplisit untuk mengecek atau mengubah deploy command, lalu verifikasi header `x-nextjs-cache: HIT` setelah deploy.
+- **[Risiko] Deploy command di Workers Builds tidak mengisi cache.** Halaman statis tetap MISS dan regenerasi tidak terpicu. → **Mitigasi:** tugas eksplisit untuk mengecek atau mengubah deploy command, lalu verifikasi header `x-opennext-cache: HIT` setelah deploy.
 - **[Risiko] `useSearchParams` tanpa Suspense yang tepat membuat route kembali dinamis atau build gagal.** → **Mitigasi:** verifikasi output `next build` bahwa `/work` bertanda statis (`○`) atau ISR, bukan `ƒ`.
 - **[Risiko] Ada API dinamis lain yang membuat `/project/[slug]` tetap dinamis.** → **Mitigasi:** sama, cek simbol route di output build.
 - **[Trade-off] Konten baru bisa telat sekitar 1–2 menit.** Ini sudah disetujui pemilik.
