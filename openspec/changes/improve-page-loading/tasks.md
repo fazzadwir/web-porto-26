@@ -1,0 +1,36 @@
+# Tasks
+
+## 1. Persiapan
+
+- [ ] 1.1 Jalankan `npm ci` lalu `npx next build`, dan catat simbol route awal (`/work` dan `/project/[slug]` diharapkan `ƒ`) sebagai pembanding. Verifikasi: output build tersimpan di catatan PR.
+
+## 2. Cache hasil render di Cloudflare (design 1–5)
+
+- [ ] 2.1 Isi `open-next.config.ts` dengan `incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })`, `queue: doQueue`, dan `enableCacheInterception: true`, tanpa tag cache; hapus komentar "ponytail". Verifikasi: `npx tsc --noEmit` lolos.
+- [ ] 2.2 Tambahkan ke `wrangler.jsonc` binding `r2_buckets` (`NEXT_INC_CACHE_R2_BUCKET`, `bucket_name: "web-portfolio-cache"`), `durable_objects.bindings` (`NEXT_CACHE_DO_QUEUE` → `DOQueueHandler`), dan `migrations` (`tag: "v1"`, `new_sqlite_classes: ["DOQueueHandler"]`). Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` tidak melaporkan error konfigurasi.
+- [ ] 2.3 Ganti baris Vercel di CLAUDE.md menjadi deploy Cloudflare Workers via OpenNext dari branch `main`, plus catatan bahwa deploy command harus `opennextjs-cloudflare deploy` dan butuh bucket R2 `web-portfolio-cache`. Verifikasi: CLAUDE.md tidak lagi menyebut Vercel sebagai platform deploy.
+
+## 3. Halaman keluar dari mode dinamis (design 6–8)
+
+- [ ] 3.1 Buat helper pengambilan data Sanity yang memakai `MOCK_PROJECTS` hanya bila `isSanityConfigured` false dan melempar ulang error bila Sanity terkonfigurasi. Terapkan di `app/page.tsx`, `app/work/page.tsx`, dan `app/project/[slug]/page.tsx` (page + `generateMetadata`). Verifikasi: dengan project ID dikosongkan, `/work` lokal menampilkan data mock; dengan project ID palsu, render melempar error, bukan menampilkan mock.
+- [ ] 3.2 Buat komponen skeleton `/work` (cover, judul + chip, grid 6 kartu `4/4.2`, CSS saja) dan pakai di `app/work/loading.tsx`. Verifikasi: dengan network throttling di dev, klik "Work" di FloatingNav langsung menampilkan skeleton.
+- [ ] 3.3 Hapus `searchParams` dari `app/work/page.tsx`; `WorkClient` membaca `section` lewat `useSearchParams()` di dalam `<Suspense>` dengan skeleton dari 3.2 sebagai fallback. Nilai tak dikenal jatuh ke `interface`, dan `replaceState` saat berganti section tetap jalan. Verifikasi: `next build` menandai `/work` sebagai statis/ISR (bukan `ƒ`); `/work?section=visual` membuka Visual, `?section=abc` membuka Interface, dan memilih Motion mengubah URL tanpa reload.
+- [ ] 3.4 Tambahkan `generateStaticParams` di `app/project/[slug]/page.tsx` (ambil semua slug dari Sanity, kembalikan `[]` kalau gagal), dan buat `app/project/[slug]/loading.tsx` (blok judul + hero). Verifikasi: `next build` menandai `/project/[slug]` sebagai SSG/ISR (`●`) dengan slug yang ter-prerender; `/project/tidak-ada` menampilkan halaman 404 projek.
+
+## 4. Grid projek dan aset (design 10–12)
+
+- [ ] 4.1 Tambahkan helper delay stagger (`Math.min(index, 5) * 0.06`) di `lib/kinetics-motion.ts` dan pakai di grid `InterfaceSection`, `VisualSection`, dan `MotionSection`. Verifikasi: section dengan lebih dari 6 kartu memulai animasi kartu terakhir dalam ≤ 0.4 detik (cek di DevTools Animations panel).
+- [ ] 4.2 Satukan `getImageUrl` ketiga section ke satu helper (`width(1600).quality(80).auto("format")`), tambahkan `"lqip": mainImage.asset->metadata.lqip` ke query `/work`, dan teruskan sebagai `blurDataURL` + `placeholder="blur"` di `WorkProjectCard` (tanpa LQIP tetap warna latar). Verifikasi: dengan throttling "Slow 4G", kartu menampilkan pratinjau buram sebelum gambar penuh; kartu private tetap buram dan berlabel; di desktop DPR 2, gambar kartu yang diunduh lebarnya ≤ 800px (cek tab Network).
+- [ ] 4.3 Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,motion_design_bg}` ke WebP dengan alpha (kualitas 80–85), perbarui `COVER_ITEMS` di ketiga section, lalu hapus PNG lama. Verifikasi: total ukuran file baru per folder ≤ 30% dari sebelumnya (`du -b`); screenshot cover sebelum dan sesudah tidak menunjukkan perbedaan yang terlihat dan tepi transparan tetap transparan.
+
+## 5. Verifikasi integrasi
+
+- [ ] 5.1 Jalankan `npm run lint` dan `npx next build`, lalu bandingkan dengan catatan 1.1. Verifikasi: lint bersih; `/`, `/work`, `/project/[slug]`, `/contact`, `/experience`, dan `/toolkit` tidak ada yang bertanda `ƒ`.
+- [ ] 5.2 Jalankan `npm run preview` (Worker lokal dengan R2 dan DO lokal) dan request setiap halaman dua kali dengan `curl -I`. Verifikasi: request kedua bernilai `x-nextjs-cache: HIT` dan tidak ada `cache-control: no-store`.
+
+## Workflow follow-up
+
+- Pemilik membuat bucket R2 `web-portfolio-cache` di akun Cloudflare sebelum merge.
+- Pemilik memastikan deploy command di Cloudflare Workers Builds adalah `npx opennextjs-cloudflare deploy` (atau `npm run deploy`).
+- Setelah deploy ke produksi, cek ulang header `/work` dan TTFB-nya dibandingkan angka di design.md.
+- Arsipkan change setelah review selesai.
