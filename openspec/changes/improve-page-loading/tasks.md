@@ -6,8 +6,8 @@
 
 ## 2. Cache hasil render di Cloudflare (design 1–5)
 
-- [x] 2.1 Isi `open-next.config.ts` dengan `incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })`, `queue: doQueue`, dan `enableCacheInterception: true`, tanpa tag cache; hapus komentar "ponytail". Verifikasi: `npx tsc --noEmit` lolos.
-- [x] 2.2 Tambahkan ke `wrangler.jsonc` binding `r2_buckets` (`NEXT_INC_CACHE_R2_BUCKET`, `bucket_name: "web-portfolio-cache"`), `durable_objects.bindings` (`NEXT_CACHE_DO_QUEUE` → `DOQueueHandler`), dan `migrations` (`tag: "v1"`, `new_sqlite_classes: ["DOQueueHandler"]`). Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` tidak melaporkan error konfigurasi.
+- [x] 2.1 *(Digantikan oleh 6.1: tanpa R2.)* Isi `open-next.config.ts` dengan `incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })`, `queue: doQueue`, dan `enableCacheInterception: true`, tanpa tag cache; hapus komentar "ponytail". Verifikasi: `npx tsc --noEmit` lolos.
+- [x] 2.2 *(Digantikan oleh 6.1: binding dihapus lagi.)* Tambahkan ke `wrangler.jsonc` binding `r2_buckets` (`NEXT_INC_CACHE_R2_BUCKET`, `bucket_name: "web-portfolio-cache"`), `durable_objects.bindings` (`NEXT_CACHE_DO_QUEUE` → `DOQueueHandler`), dan `migrations` (`tag: "v1"`, `new_sqlite_classes: ["DOQueueHandler"]`). Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` tidak melaporkan error konfigurasi.
 - [x] 2.3 Ganti baris Vercel di CLAUDE.md menjadi deploy Cloudflare Workers via OpenNext dari branch `main`, plus catatan bahwa deploy command harus `opennextjs-cloudflare deploy` dan butuh bucket R2 `web-portfolio-cache`. Verifikasi: CLAUDE.md tidak lagi menyebut Vercel sebagai platform deploy.
 
 ## 3. Halaman keluar dari mode dinamis (design 6–8)
@@ -29,9 +29,15 @@
 - [x] 5.1 Jalankan `npm run lint` dan `npx next build`, lalu bandingkan dengan catatan 1.1. Verifikasi: lint bersih; `/`, `/work`, `/project/[slug]`, `/contact`, `/experience`, dan `/toolkit` tidak ada yang bertanda `ƒ`. Catatan: 34 masalah lint (23 `no-explicit-any`, aturan react-hooks di `CanvasView`, dll., tersebar di 15 file) sudah ada di `main` dan tidak bertambah di change ini; perbaikannya terlalu luas untuk change ini. `.open-next/**` dan `.wrangler/**` ditambahkan ke ignore ESLint supaya `npm run lint` tidak kehabisan memori setelah build lokal.
 - [x] 5.2 Jalankan `npm run preview` (Worker lokal dengan R2 dan DO lokal) dan request setiap halaman dua kali dengan `curl -I`. Verifikasi: request kedua bernilai `HIT` (`x-opennext-cache`, karena cache interception aktif) dan tidak ada `cache-control: no-store`.
 
+## 6. Tanpa R2: halaman statis + rebuild lewat deploy hook (design 1–4, 7, 8)
+
+- [ ] 6.1 Ganti `open-next.config.ts` ke `staticAssetsIncrementalCache` + `enableCacheInterception: true` (tanpa queue), lalu hapus `r2_buckets`, `durable_objects`, dan `migrations` dari `wrangler.jsonc`. Verifikasi: `npx opennextjs-cloudflare build` sukses dan `npx wrangler deploy --dry-run` hanya menampilkan binding `WORKER_SELF_REFERENCE`, `IMAGES`, dan `ASSETS`.
+- [ ] 6.2 Hapus `export const revalidate = 60` dari `/`, `/work`, dan `/project/[slug]`; `fetchContent` tidak lagi memakai `next.revalidate`; tambahkan `dynamicParams = false` di `/project/[slug]`; `generateStaticParams` tidak lagi menelan error. Verifikasi: `next build` menandai semua route `○`/`●` tanpa kolom Revalidate; dengan project ID palsu, `next build` gagal (bukan sukses dengan mock).
+- [ ] 6.3 Perbarui CLAUDE.md: hapus catatan R2/Durable Object, jelaskan bahwa halaman disajikan dari hasil build, dan tulis langkah setup deploy hook Workers Builds + webhook Sanity (filter `_type == "project"`, create/update/delete). Verifikasi: CLAUDE.md tidak lagi menyebut R2 atau Durable Object, dan langkah setup bisa diikuti dari dashboard.
+- [ ] 6.4 Jalankan `npm run preview`, lalu request `/`, `/work`, `/work?section=visual`, `/project/myfit-app`, `/contact`, `/experience`, `/toolkit`, dan `/project/tidak-ada`. Verifikasi: semua halaman 200 dengan `x-opennext-cache: HIT` tanpa `no-store`, `/project/tidak-ada` 404, dan log Worker bebas error `read-only cache`.
+
 ## Workflow follow-up
 
-- Pemilik membuat bucket R2 `web-portfolio-cache` di akun Cloudflare sebelum merge.
-- Pemilik memastikan deploy command di Cloudflare Workers Builds adalah `npx opennextjs-cloudflare deploy` (atau `npm run deploy`).
+- Setelah merge, pemilik membuat deploy hook untuk branch `main` dan webhook Sanity sesuai CLAUDE.md, lalu menguji dengan satu publikasi kecil.
 - Setelah deploy ke produksi, cek ulang header `/work` dan TTFB-nya dibandingkan angka di design.md.
 - Arsipkan change setelah review selesai.

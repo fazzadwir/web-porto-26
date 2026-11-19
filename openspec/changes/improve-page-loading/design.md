@@ -24,37 +24,38 @@ Motivasi ada di proposal.md (Why). Kondisi teknis yang membentuk pendekatan ini:
 ## Goals / Non-Goals
 
 **Goals:**
-- Semua halaman di spec `page-caching` disajikan dari R2 dengan pola stale-while-revalidate.
+- Semua halaman di spec `page-caching` disajikan dari hasil build lewat static assets, tanpa resource Cloudflare berbayar atau checkout.
 - `/work` dan `/project/[slug]` keluar dari mode dinamis tanpa mengubah URL yang sudah ada.
 - Perbaikan persepsi kecepatan sesuai spec `loading-experience`.
 
 **Non-Goals:**
-- Revalidasi on-demand (webhook Sanity, `revalidateTag`, tag cache D1).
+- Revalidasi ISR, baik berbasis waktu maupun on-demand (`revalidateTag`, tag cache D1).
 - Paginasi atau infinite scroll pada `/work`.
 - Optimasi halaman home di luar caching. Komponen kanvas dan 3D-nya tidak disentuh.
 - Mengubah skema Sanity.
 
 ## Decisions
 
-### 1. Incremental cache: R2, dibungkus regional cache `short-lived`
-`incrementalCache: withRegionalCache(r2IncrementalCache, { mode: "short-lived" })` dengan binding `NEXT_INC_CACHE_R2_BUCKET`.
-- **Kenapa R2:** ini yang direkomendasikan OpenNext untuk ISR. Static assets cache bersifat read-only dan tidak mendukung revalidasi. KV bersifat eventually consistent dan punya batas ukuran nilai.
-- **Kenapa `short-lived`:** regional cache (Cache API) memotong latensi baca R2. Mode `long-lived` bisa menyajikan halaman ISR sampai 30 menit, yang melanggar jendela kesegaran 60 detik di spec. Mode `short-lived` menyimpan paling lama sekitar 1 menit, masih sesuai.
-- **Alternatif:** R2 tanpa regional cache. Lebih sederhana tapi setiap HIT tetap membaca R2. Kalau regional cache menimbulkan masalah, cukup dilepas tanpa mengubah hal lain.
+### 1. Incremental cache: static assets (read-only)
+`incrementalCache: staticAssetsIncrementalCache`. Hasil prerender ikut di-upload sebagai static assets Worker dan dibaca dari binding `ASSETS` yang sudah ada.
+- **Kenapa:** R2 butuh checkout langganan R2 di akun Cloudflare, dan pemilik tidak mau melakukannya. KV gratis, tapi batas 1.000 tulis per hari di paket gratis memaksa revalidate sekitar 1 jam, dan OpenNext tidak menyarankan KV karena eventually consistent. Static assets tidak butuh resource tambahan dan selalu instan.
+- **Konsekuensi:** cache ini tidak mendukung revalidasi. Kesegaran konten dipindah ke rebuild (keputusan 2).
+- **Alternatif yang ditolak:** R2 + Durable Object queue (rencana awal; butuh checkout) dan KV + Durable Object queue (kuota tulis dan konsistensi).
 
-### 2. Queue revalidasi: Durable Object queue
-`queue: doQueue`, dengan Durable Object `DOQueueHandler` (binding `NEXT_CACHE_DO_QUEUE`, migration `new_sqlite_classes`).
-- **Kenapa:** OpenNext mewajibkan queue untuk revalidasi berbasis waktu. Dokumentasinya menyebut memory queue "tidak sepenuhnya cocok untuk production" karena dedupe-nya hanya per isolate. DO queue adalah rekomendasi untuk production, dan SQLite-backed Durable Object tersedia di paket gratis Workers.
-- **Alternatif:** memory queue. Ini sempat diusulkan saat diskusi, tetapi ditolak berdasarkan dokumentasi resmi.
+### 2. Kesegaran lewat rebuild: webhook Sanity → deploy hook Workers Builds
+Deploy hook adalah URL yang memicu build dan deploy satu branch saat menerima `POST`. Webhook Sanity untuk dokumen `project` (create, update, delete) diarahkan ke URL itu.
+- POST beruntun selagi build masih antre tidak membuat build baru (`already_exists: true`), sehingga publikasi beruntun aman.
+- **Kuota paket gratis:** 3.000 menit build per bulan dan 1 build bersamaan. Dengan build sekitar 3 menit, itu cukup untuk ratusan publikasi.
+- URL hook berfungsi sebagai kredensial. Disimpan hanya di dashboard Sanity, tidak di repo.
 
-### 3. Tanpa tag cache
-Dokumentasi OpenNext menyatakan tag cache hanya dibutuhkan untuk `revalidateTag` atau `revalidatePath`. Situs ini tidak memakai keduanya, jadi tidak perlu D1.
+### 3. Semua halaman statis penuh (tanpa `revalidate`)
+`export const revalidate = 60` dihapus dari `/`, `/work`, dan `/project/[slug]`, dan fetch Sanity tidak lagi memakai `next.revalidate`. Dengan cache read-only, halaman ISR akan mencoba merender ulang dan menulis ke cache yang tidak bisa ditulis.
 
-### 4. Cache diisi saat deploy
-Halaman yang di-prerender saat build harus di-upload ke R2 setiap deploy. Kalau tidak, request pertama ke `/contact` dan halaman lain tetap MISS. Perintah `opennextjs-cloudflare deploy` (script `npm run deploy`) melakukan ini. **Deploy command di Cloudflare Workers Builds wajib memakai perintah itu**, bukan `wrangler deploy` biasa. Ini dicek dan, kalau perlu, diubah oleh pemilik di dashboard.
+### 4. Tanpa queue, tag cache, R2, atau Durable Object
+Tidak ada revalidasi, jadi OpenNext tidak butuh queue maupun tag cache. Binding `r2_buckets`, `durable_objects`, dan `migrations` dihapus dari `wrangler.jsonc`. Binding itu belum pernah di-deploy ke produksi, jadi penghapusan migration aman.
 
 ### 5. `enableCacheInterception: true`
-Opsi dari OpenNext untuk mempercepat cold start pada route ISR/SSG yang sudah ter-cache. Situs ini tidak memakai PPR, jadi tidak ada konflik. Kalau ternyata bermasalah, opsi ini bisa dimatikan tanpa efek lain.
+Opsi dari OpenNext untuk mempercepat cold start pada route SSG yang sudah ter-cache. Situs ini tidak memakai PPR, jadi tidak ada konflik. Kalau ternyata bermasalah, opsi ini bisa dimatikan tanpa efek lain.
 
 ### 6. `/work` statis: section dibaca di client
 `app/work/page.tsx` berhenti menerima `searchParams` dan hanya mengambil data. `WorkClient` menentukan section awal dari URL di browser. Ada dua opsi:
@@ -63,11 +64,11 @@ Opsi dari OpenNext untuk mempercepat cold start pada route ISR/SSG yang sudah te
 
 Yang dipilih **`useSearchParams()` + Suspense** dengan fallback skeleton `/work`. HTML statis berisi skeleton, lalu section yang benar langsung dirender saat hydrate. Perilaku `history.replaceState` saat berganti section tetap dipakai.
 
-### 7. `/project/[slug]` jadi ISR
-Tambahkan `generateStaticParams` yang mengambil semua slug dari Sanity untuk di-prerender saat build. `dynamicParams` tetap default (`true`), sehingga slug baru dirender saat request pertama lalu disimpan ke cache. Kalau Sanity gagal saat build, fungsi mengembalikan `[]`: build tetap jalan dan semua halaman dirender saat request pertama. Slug yang tidak ada tetap memanggil `notFound()`.
+### 7. `/project/[slug]` di-prerender, slug lain 404
+`generateStaticParams` mengambil semua slug dari Sanity, dan `dynamicParams = false`. Slug yang tidak ikut build langsung 404, tanpa render on-demand. Render on-demand tidak bisa disimpan ke cache read-only, sehingga setiap request akan dirender ulang dan mencatat error. Projek baru tidak pernah tertaut sebelum rebuild, karena `/work` juga statis. Begitu rebuild selesai, kartunya dan halamannya muncul bersamaan.
 
 ### 8. Error Sanity di produksi tidak boleh jatuh ke mock
-Fallback ke `MOCK_PROJECTS` hanya dipakai saat Sanity tidak dikonfigurasi (`isSanityConfigured === false`). Kalau Sanity terkonfigurasi tapi fetch gagal, error dilempar ulang. Next ISR akan mempertahankan versi tersimpan terakhir saat regenerasi gagal, sesuai requirement "Kegagalan CMS". Konsekuensinya, kalau cache kosong **dan** Sanity mati, pengunjung melihat halaman error, bukan data palsu. Ini dinilai lebih jujur daripada menampilkan projek fiktif.
+Fallback ke `MOCK_PROJECTS` hanya dipakai saat Sanity tidak dikonfigurasi (`isSanityConfigured === false`). Kalau Sanity terkonfigurasi tapi fetch gagal, error dilempar ulang sehingga build gagal. Workers Builds tidak men-deploy build yang gagal, jadi versi live sebelumnya tetap disajikan, sesuai requirement "Kegagalan CMS". `generateStaticParams` ikut melempar error (tidak lagi mengembalikan `[]`), supaya build tidak lolos tanpa halaman projek.
 
 Respons kosong (array kosong) dari Sanity tidak dianggap error. Perilaku sekarang (jatuh ke mock bila data kosong) diubah supaya hanya berlaku saat Sanity tidak dikonfigurasi.
 
@@ -102,23 +103,18 @@ Konversi PNG cover di `public/projects/{interface-design-bg,visual-design-bg,mot
 
 ## Risks / Trade-offs
 
-- **[Risiko] Deploy command di Workers Builds tidak mengisi cache.** Halaman statis tetap MISS dan regenerasi tidak terpicu. → **Mitigasi:** tugas eksplisit untuk mengecek atau mengubah deploy command, lalu verifikasi header `x-opennext-cache: HIT` setelah deploy.
-- **[Risiko] `useSearchParams` tanpa Suspense yang tepat membuat route kembali dinamis atau build gagal.** → **Mitigasi:** verifikasi output `next build` bahwa `/work` bertanda statis (`○`) atau ISR, bukan `ƒ`.
-- **[Risiko] Ada API dinamis lain yang membuat `/project/[slug]` tetap dinamis.** → **Mitigasi:** sama, cek simbol route di output build.
-- **[Trade-off] Konten baru bisa telat sekitar 1–2 menit.** Ini sudah disetujui pemilik.
-- **[Trade-off] Cache kosong + Sanity mati = halaman error.** Sebelumnya yang tampil adalah data mock. Dipilih karena data mock di produksi menyesatkan pengunjung.
+- **[Risiko] Webhook Sanity atau deploy hook belum dipasang, atau salah URL.** Konten baru tidak pernah muncul. → **Mitigasi:** panduan setup di CLAUDE.md, dan uji dengan publish satu perubahan kecil setelah setup.
+- **[Risiko] Build gagal karena Sanity sedang bermasalah.** Konten baru tertunda sampai publish berikutnya. → **Mitigasi:** pemilik bisa memicu ulang build dari dashboard Workers Builds.
+- **[Risiko] `useSearchParams` tanpa Suspense yang tepat membuat route kembali dinamis atau build gagal.** → **Mitigasi:** verifikasi output `next build` bahwa `/work` bertanda statis (`○`), bukan `ƒ`.
+- **[Trade-off] Konten baru muncul sekitar 2–4 menit setelah publish**, sesuai lama build. Disetujui pemilik sebagai ganti tidak memakai R2.
+- **[Trade-off] Setiap publikasi memakai menit build.** Kuota gratis 3.000 menit per bulan jauh di atas kebutuhan portfolio.
 - **[Risiko] Kompresi lossy menurunkan kualitas mockup.** → **Mitigasi:** bandingkan visual cover sebelum dan sesudah. Naikkan kualitas per file kalau terlihat artefak, selama total masih ≤ 50%.
-- **[Risiko] Durable Object pertama kali di akun.** Migration `v1` wajib ada di `wrangler.jsonc`, kalau tidak deploy gagal. → **Mitigasi:** jalankan `npm run preview` secara lokal sebelum push.
 
 ## Migration Plan
 
-1. Pemilik membuat bucket R2 (misalnya `web-portfolio-cache`) di dashboard Cloudflare atau dengan `npx wrangler r2 bucket create web-portfolio-cache`.
-2. Pemilik memastikan deploy command di Workers Builds adalah `npx opennextjs-cloudflare deploy` (atau `npm run deploy`).
-3. Merge perubahan, lalu Workers Builds mem-build dan men-deploy.
-4. Verifikasi header pada `/`, `/work`, `/project/<slug>`, dan `/contact`: request kedua bernilai `HIT`, tanpa `no-store`.
+1. Merge perubahan, lalu Workers Builds mem-build dan men-deploy.
+2. Pemilik membuat deploy hook untuk branch `main` di dashboard Worker (Settings > Builds > Deploy Hooks).
+3. Pemilik membuat webhook di Sanity (manage.sanity.io > API > Webhooks): URL = deploy hook, method `POST`, dataset `production`, filter `_type == "project"`, trigger create/update/delete.
+4. Verifikasi: publish perubahan kecil, tunggu build selesai, lalu cek perubahan tampil dan header `x-opennext-cache: HIT` di `/work`.
 
-**Rollback:** revert commit, lalu deploy ulang. Bucket R2 dan Durable Object yang tertinggal tidak berbahaya dan bisa dihapus belakangan. Kalau hanya regional cache atau cache interception yang bermasalah, cukup matikan opsinya di `open-next.config.ts`.
-
-## Open Questions
-
-- Nama bucket R2 final. Bebas dipilih saat migrasi, karena hanya perlu sama dengan `bucket_name` di `wrangler.jsonc`.
+**Rollback:** revert commit, lalu deploy ulang. Webhook dan deploy hook bisa dihapus dari dashboard bila tidak dipakai lagi.
