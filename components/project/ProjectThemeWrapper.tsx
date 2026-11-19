@@ -10,8 +10,11 @@ const MotionLink = motion.create(Link);
 
 export default function ProjectThemeWrapper({
   children,
+  backHref = "/work",
 }: {
   children: ReactNode;
+  /** The /work section this project is listed in, e.g. /work?section=motion */
+  backHref?: string;
 }) {
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -84,12 +87,12 @@ export default function ProjectThemeWrapper({
           <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
             <MotionLink
               {...kineticsPress}
-              href="/"
+              href={backHref}
               className="flex items-center gap-2 group py-2 rounded-full transition-colors duration-300 text-stone-600 hover:text-zinc-800 dark:text-zinc-300 dark:hover:text-white"
             >
               <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
               <span className="text-sm font-medium tracking-wide">
-                Back to Home
+                Back to Projects
               </span>
             </MotionLink>
 

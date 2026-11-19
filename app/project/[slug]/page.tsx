@@ -9,6 +9,7 @@ import { ZoomProvider } from "@/context/ZoomContext";
 import ZoomableImage from "@/components/ui/ZoomableImage";
 import ExploreMoreWork from "@/components/ui/ExploreMoreWork";
 import ProjectThemeWrapper from "@/components/project/ProjectThemeWrapper";
+import { getProjectSection } from "@/lib/project-category";
 import type { Metadata } from "next";
 
 // Only slugs known at build time exist. Pages are served from a read-only build cache, so an
@@ -170,6 +171,10 @@ export default async function ProjectPage({ params }: Props) {
 
   if (!project) notFound();
 
+  // "Back to Projects" returns to the /work section the project is listed in
+  const section = getProjectSection(project);
+  const backHref = section ? `/work?section=${section}` : "/work";
+
   // Check if the project is private
   if (project.status === "private") {
     return (
@@ -197,11 +202,11 @@ export default async function ProjectPage({ params }: Props) {
             (Non-Disclosure Agreement) or is still in development.
           </p>
           <Link
-            href="/"
+            href={backHref}
             className="inline-flex items-center gap-2 bg-zinc-800 text-white px-6 py-3 rounded-full hover:bg-zinc-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
+            <span>Back to Projects</span>
           </Link>
         </div>
       </main>
@@ -210,7 +215,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <ZoomProvider>
-      <ProjectThemeWrapper>
+      <ProjectThemeWrapper backHref={backHref}>
         <main className="text-zinc-800 dark:text-zinc-200 font-sans selection:bg-stone-200 dark:selection:bg-zinc-800 selection:text-zinc-800 dark:selection:text-zinc-200">
           {/* Main Content */}
           <section className="pt-32 pb-12 px-6 max-w-7xl mx-auto">
