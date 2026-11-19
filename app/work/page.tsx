@@ -5,8 +5,6 @@ import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Work",
   description:

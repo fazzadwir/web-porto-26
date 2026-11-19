@@ -16,28 +16,6 @@
       "service": "web-portfolio"
     }
   ],
-  "r2_buckets": [
-    {
-      // OpenNext incremental cache (ISR/SSG pages). Create once: npx wrangler r2 bucket create web-portfolio-cache
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "web-portfolio-cache"
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        // Queue for time-based ISR revalidation in the background
-        "name": "NEXT_CACHE_DO_QUEUE",
-        "class_name": "DOQueueHandler"
-      }
-    ]
-  },
-  "migrations": [
-    {
-      "tag": "v1",
-      "new_sqlite_classes": ["DOQueueHandler"]
-    }
-  ],
   "images": {
     // Cloudflare Images, used by next/image optimization
     "binding": "IMAGES"

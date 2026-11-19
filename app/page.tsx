@@ -2,8 +2,6 @@ import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import PortfolioWrapper from "@/components/ui/PortfolioWrapper";
 
-export const revalidate = 60;
-
 export default async function Home() {
   const query = `*[_type == "project"] | order(publishedAt desc) {
     _id,

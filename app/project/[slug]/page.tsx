@@ -11,25 +11,19 @@ import ExploreMoreWork from "@/components/ui/ExploreMoreWork";
 import ProjectThemeWrapper from "@/components/project/ProjectThemeWrapper";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// Only slugs known at build time exist. Pages are served from a read-only build cache, so an
+// on-demand render couldn't be cached; a newly published project appears after the rebuild that
+// the Sanity webhook triggers (its /work card appears in that same build).
+export const dynamicParams = false;
 
-/**
- * Prerender every published project at build time. New slugs still render on their first request
- * (dynamicParams defaults to true) and are then cached. If Sanity is down during the build,
- * prerender nothing rather than failing the build.
- */
+/** Prerender every published project. A Sanity error fails the build, so the live site stays as is. */
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  try {
-    const slugs = await fetchContent<(string | null)[]>(
-      `*[_type == "project" && defined(slug.current)].slug.current`,
-      {},
-      () => MOCK_PROJECTS.map((p) => p.slug.current),
-    );
-    return slugs.filter((slug): slug is string => Boolean(slug)).map((slug) => ({ slug }));
-  } catch (err) {
-    console.warn("generateStaticParams: could not list project slugs, rendering on demand:", err);
-    return [];
-  }
+  const slugs = await fetchContent<(string | null)[]>(
+    `*[_type == "project" && defined(slug.current)].slug.current`,
+    {},
+    () => MOCK_PROJECTS.map((p) => p.slug.current),
+  );
+  return slugs.filter((slug): slug is string => Boolean(slug)).map((slug) => ({ slug }));
 }
 
 // Define params type for Next.js 15
