@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // OpenNext / Wrangler build output (bundled worker; linting it runs ESLint out of memory)
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 

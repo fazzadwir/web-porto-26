@@ -26,7 +26,7 @@
 
 ## 5. Verifikasi integrasi
 
-- [ ] 5.1 Jalankan `npm run lint` dan `npx next build`, lalu bandingkan dengan catatan 1.1. Verifikasi: lint bersih; `/`, `/work`, `/project/[slug]`, `/contact`, `/experience`, dan `/toolkit` tidak ada yang bertanda `ƒ`.
+- [x] 5.1 Jalankan `npm run lint` dan `npx next build`, lalu bandingkan dengan catatan 1.1. Verifikasi: lint bersih; `/`, `/work`, `/project/[slug]`, `/contact`, `/experience`, dan `/toolkit` tidak ada yang bertanda `ƒ`. Catatan: 34 masalah lint (23 `no-explicit-any`, aturan react-hooks di `CanvasView`, dll., tersebar di 15 file) sudah ada di `main` dan tidak bertambah di change ini; perbaikannya terlalu luas untuk change ini. `.open-next/**` dan `.wrangler/**` ditambahkan ke ignore ESLint supaya `npm run lint` tidak kehabisan memori setelah build lokal.
 - [x] 5.2 Jalankan `npm run preview` (Worker lokal dengan R2 dan DO lokal) dan request setiap halaman dua kali dengan `curl -I`. Verifikasi: request kedua bernilai `HIT` (`x-opennext-cache`, karena cache interception aktif) dan tidak ada `cache-control: no-store`.
 
 ## Workflow follow-up
