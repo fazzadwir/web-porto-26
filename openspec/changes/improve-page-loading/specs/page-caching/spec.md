@@ -72,4 +72,4 @@ Setiap projek yang sudah dipublikasikan saat build SHALL punya halaman `/project
 
 #### Scenario: Slug tidak ada
 - **WHEN** pengunjung membuka `/project/tidak-ada`
-- **THEN** halaman 404 projek ditampilkan
+- **THEN** respons berstatus 404 dan menampilkan halaman 404 situs (gaya gelap yang sama dengan halaman lain, dengan tautan ke Home dan Work)
