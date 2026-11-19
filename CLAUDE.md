@@ -14,6 +14,7 @@ Next.js (App Router) + React + TypeScript, Tailwind CSS v4, Framer Motion, Sanit
   3. Uji dengan publish perubahan kecil; build baru harus muncul di tab Deployments dan perubahan tampil setelah build selesai (~2-4 menit).
 - Kalau Sanity error saat build, build sengaja gagal sehingga versi live tetap dipakai (data mock hanya untuk lokal tanpa project ID).
 - Projek baru hanya punya halaman `/project/<slug>` setelah rebuild (`dynamicParams = false`); sebelum itu slug-nya 404.
+- Gambar `next/image` tidak lewat optimizer `/_next/image` (di Workers tidak di-cache, ~1 detik per request). Loader custom `lib/image-loader.ts`: gambar Sanity lewat CDN Sanity (`w`, `q`, `auto=format`), gambar lokal di `public/` disajikan apa adanya, jadi kompres dulu (WebP) sebelum ditaruh di `public/`.
 
 - CV yang bisa diunduh: `public/UIUX_FazzaDwi.pdf` (dirujuk di `components/sections/Hero.tsx` dan `components/ui/CanvasView.tsx`). Saat memperbarui CV, timpa file ini dengan nama yang sama.
 - Ringkasan struktur codebase: `public/resume.txt`.

@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, MotionConfig, type Variants } from "framer-motion";
+import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import { kineticsOvershoot, kineticsSpring } from "@/lib/kinetics-motion";
 
 const MotionImage = motion.create(Image);
@@ -41,7 +42,7 @@ const categories: {
     descriptionInk: "#080821",
     assets: [
       {
-        src: "/projects/interface-design.png",
+        src: "/projects/interface-design.webp",
         w: 1059,
         h: 979,
         className: "left-[1.6%] top-[45.4%] w-[107%]",
@@ -99,59 +100,84 @@ export default function ProjectCategories() {
       <MotionConfig reducedMotion="user">
         <div className="grid w-full grid-cols-1 md:grid-cols-3">
           {categories.map((category, i) => (
-            <Link
-              key={category.href}
-              href={category.href}
-              aria-label={`Explore ${category.title.join(" ").toLowerCase()} projects`}
-              className="block"
-            >
-              <motion.div
-                custom={i}
-                variants={cardVariants}
-                initial="hidden"
-                whileInView="show"
-                whileHover="hover"
-                viewport={{ once: true, amount: 0.3 }}
-                style={{ backgroundColor: category.bg, color: category.ink }}
-                className="relative isolate aspect-[640/680] overflow-hidden [container-type:inline-size]"
-              >
-                {category.assets.map((a) => (
-                  <motion.div
-                    key={a.src}
-                    variants={assetReveal}
-                    className={`pointer-events-none absolute ${a.className}`}
-                  >
-                    <MotionImage
-                      src={a.src}
-                      alt=""
-                      aria-hidden
-                      width={a.w}
-                      height={a.h}
-                      // Card is 1/3 of the viewport on desktop, full width on mobile; art can bleed past it
-                      sizes="(min-width: 768px) 40vw, 110vw"
-                      variants={{ hover: { ...a.hover, transition: kineticsSpring } }}
-                      className="h-auto w-full"
-                    />
-                  </motion.div>
-                ))}
-
-                <div className="relative z-10 px-[6.4%] pt-[6.5%]">
-                  <h3 className="flex flex-col font-black uppercase leading-[0.82] tracking-[-0.055em] text-[11.25cqw]">
-                    <span>{category.title[0]}</span>
-                    <span>{category.title[1]}</span>
-                  </h3>
-                  <p
-                    className={`mt-[3cqw] max-w-[92%] text-[3cqw] leading-snug ${category.descriptionInk ? "" : "opacity-90"}`}
-                    style={category.descriptionInk ? { color: category.descriptionInk } : undefined}
-                  >
-                    {category.description}
-                  </p>
-                </div>
-              </motion.div>
-            </Link>
+            <CategoryCard key={category.href} category={category} index={i} />
           ))}
         </div>
       </MotionConfig>
     </section>
+  );
+}
+
+type Category = (typeof categories)[number];
+
+function CategoryCard({ category, index }: { category: Category; index: number }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const inView = useInView(cardRef, { once: true, amount: 0.3 });
+  // The entrance waits for this card's art; otherwise (e.g. refreshing while the section is
+  // already on screen) it plays on empty slots and the art pops in afterwards without motion.
+  const [loaded, setLoaded] = useState(0);
+  const markLoaded = () => setLoaded((n) => n + 1);
+  useEffect(() => {
+    // Images decoded before hydration won't fire onLoad again
+    setLoaded((n) => Math.max(n, imgRefs.current.filter((img) => img?.complete).length));
+  }, []);
+  const ready = loaded >= category.assets.length;
+
+  return (
+    <Link
+      href={category.href}
+      aria-label={`Explore ${category.title.join(" ").toLowerCase()} projects`}
+      className="block"
+    >
+      <motion.div
+        ref={cardRef}
+        custom={index}
+        variants={cardVariants}
+        initial="hidden"
+        animate={inView && ready ? "show" : "hidden"}
+        whileHover="hover"
+        style={{ backgroundColor: category.bg, color: category.ink }}
+        className="relative isolate aspect-[640/680] overflow-hidden [container-type:inline-size]"
+      >
+        {category.assets.map((a, j) => (
+          <motion.div
+            key={a.src}
+            variants={assetReveal}
+            className={`pointer-events-none absolute ${a.className}`}
+          >
+            <MotionImage
+              ref={(el: HTMLImageElement | null) => {
+                imgRefs.current[j] = el;
+              }}
+              src={a.src}
+              alt=""
+              aria-hidden
+              width={a.w}
+              height={a.h}
+              // Card is 1/3 of the viewport on desktop, full width on mobile; art can bleed past it
+              sizes="(min-width: 768px) 40vw, 110vw"
+              onLoad={markLoaded}
+              onError={markLoaded}
+              variants={{ hover: { ...a.hover, transition: kineticsSpring } }}
+              className="h-auto w-full"
+            />
+          </motion.div>
+        ))}
+
+        <div className="relative z-10 px-[6.4%] pt-[6.5%]">
+          <h3 className="flex flex-col font-black uppercase leading-[0.82] tracking-[-0.055em] text-[11.25cqw]">
+            <span>{category.title[0]}</span>
+            <span>{category.title[1]}</span>
+          </h3>
+          <p
+            className={`mt-[3cqw] max-w-[92%] text-[3cqw] leading-snug ${category.descriptionInk ? "" : "opacity-90"}`}
+            style={category.descriptionInk ? { color: category.descriptionInk } : undefined}
+          >
+            {category.description}
+          </p>
+        </div>
+      </motion.div>
+    </Link>
   );
 }

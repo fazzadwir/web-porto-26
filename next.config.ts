@@ -2,9 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // AVIF is ~20-30% smaller than WebP for the large mockup PNGs; browsers without it get WebP
-    formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Not the built-in /_next/image optimizer: it is uncached and ~1s per request on Workers.
+    // Sanity images go to Sanity's CDN, local files are served as static assets (see the loader).
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
     remotePatterns: [
       {
         protocol: "https",
