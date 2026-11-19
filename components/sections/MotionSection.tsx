@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { kineticsOvershoot, kineticsPress, kineticsSpring } from "@/lib/kinetics-motion";
-import { urlFor } from "@/lib/sanity";
+import { kineticsOvershoot, kineticsPress, kineticsSpring, staggerDelay } from "@/lib/kinetics-motion";
+import { getCardImageUrl } from "@/lib/project-image";
 import CoverCollage, { type CollageItem } from "@/components/ui/CoverCollage";
 import { getProjectSection, getSubcategoryFilters } from "@/lib/project-category";
 import WorkProjectCard from "@/components/ui/WorkProjectCard";
@@ -18,6 +18,8 @@ interface Project {
   subcategory?: string;
   status?: string;
   section?: string;
+  /** Blurred preview (Sanity LQIP data URL) shown while the card image loads */
+  lqip?: string | null;
 }
 
 const MD = "/new_work_category/motion_design";
@@ -27,7 +29,7 @@ const MD = "/new_work_category/motion_design";
 const COVER_ITEMS: CollageItem[] = [
   { src: `${MD}/MD-shape-green.webp`, w: 1372, h: 1372, className: "-left-[14.3%] -top-[30.1%] w-[50.1%] -rotate-[34deg]", from: "bottom" },
   { src: `${MD}/MD-shape-pink.webp`, w: 1458, h: 1480, className: "left-[27.05%] -top-[47.3%] w-[42%] -rotate-[18deg]", from: "top" },
-  { src: "/projects/motion_design_bg/shape-purple.png", w: 1797, h: 1797, className: "left-[28.6%] top-[1.7%] w-[60.3%]", from: "bottom" },
+  { src: "/projects/motion_design_bg/shape-purple.webp", w: 1797, h: 1797, className: "left-[28.6%] top-[1.7%] w-[60.3%]", from: "bottom" },
   { src: `${MD}/MD-shape-orange.webp`, w: 1008, h: 1008, className: "left-[72.3%] -top-[22.6%] w-[40.8%]", from: "top" },
 ];
 
@@ -35,15 +37,6 @@ interface MotionSectionProps {
   projects: Project[];
 }
 
-function getImageUrl(mainImage: any): string | null {
-  if (!mainImage) return null;
-  if (mainImage?.asset?.url) return mainImage.asset.url;
-  try {
-    return urlFor(mainImage).width(1200).quality(90).url();
-  } catch {
-    return null;
-  }
-}
 
 export default function MotionSection({ projects }: MotionSectionProps) {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -187,7 +180,7 @@ function MotionGrid({ projects }: { projects: Project[] }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
       {projects.map((project, index) => {
         const isPrivate = project.status === "private";
-        const imageUrl = getImageUrl(project.mainImage);
+        const imageUrl = getCardImageUrl(project.mainImage);
         const bg = bgColors[index % bgColors.length];
 
         return (
@@ -195,12 +188,13 @@ function MotionGrid({ projects }: { projects: Project[] }) {
             key={project._id}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...kineticsOvershoot, delay: index * 0.06 }}
+            transition={{ ...kineticsOvershoot, delay: staggerDelay(index) }}
           >
             <WorkProjectCard
               title={project.title}
               slug={project.slug.current}
               imageUrl={imageUrl}
+              blurDataURL={project.lqip ?? undefined}
               bg={bg}
               isPrivate={isPrivate}
             />

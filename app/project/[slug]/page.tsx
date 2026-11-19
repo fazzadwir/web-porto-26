@@ -1,5 +1,5 @@
-import { client, urlFor } from "@/lib/sanity";
-import { isSanityConfigured } from "@/lib/env";
+import { urlFor } from "@/lib/sanity";
+import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
@@ -9,9 +9,23 @@ import { ZoomProvider } from "@/context/ZoomContext";
 import ZoomableImage from "@/components/ui/ZoomableImage";
 import ExploreMoreWork from "@/components/ui/ExploreMoreWork";
 import ProjectThemeWrapper from "@/components/project/ProjectThemeWrapper";
+import { getProjectSection } from "@/lib/project-category";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// Only slugs known at build time exist. Pages are served from a read-only build cache, so an
+// on-demand render couldn't be cached; a newly published project appears after the rebuild that
+// the Sanity webhook triggers (its /work card appears in that same build).
+export const dynamicParams = false;
+
+/** Prerender every published project. A Sanity error fails the build, so the live site stays as is. */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  const slugs = await fetchContent<(string | null)[]>(
+    `*[_type == "project" && defined(slug.current)].slug.current`,
+    {},
+    () => MOCK_PROJECTS.map((p) => p.slug.current),
+  );
+  return slugs.filter((slug): slug is string => Boolean(slug)).map((slug) => ({ slug }));
+}
 
 // Define params type for Next.js 15
 type Props = {
@@ -41,22 +55,14 @@ function ogImageFor(source: unknown, alt: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let project: any = null;
-  if (isSanityConfigured) {
-    try {
-      project = await client.fetch(
-        `*[_type == "project" && slug.current == $slug][0]{
-          title, shortDescription, projectOverview, status,
-          mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
-        }`,
-        { slug },
-        { next: { revalidate } },
-      );
-    } catch {
-      // fall back to mock data below
-    }
-  }
-  if (!project) project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
+  const project: any = await fetchContent(
+    `*[_type == "project" && slug.current == $slug][0]{
+      title, shortDescription, projectOverview, status,
+      mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
+    }`,
+    { slug },
+    () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null,
+  );
   if (!project) return {};
 
   const isPrivate = project.status === "private";
@@ -152,35 +158,22 @@ export default async function ProjectPage({ params }: Props) {
     status
   }`;
 
-  let project: any = null;
-  let allProjects: any[] = [];
-
-  if (isSanityConfigured) {
-    try {
-      const [fetchedProject, fetchedAll] = await Promise.all([
-        client.fetch(query, { slug }, { next: { revalidate } }),
-        client.fetch(
-          `*[_type == "project"] | order(publishedAt desc) {
-            _id, title, slug, status, mainImage, category, categories
-          }`,
-          {},
-          { next: { revalidate } },
-        ),
-      ]);
-      project = fetchedProject;
-      allProjects = fetchedAll || [];
-    } catch (err) {
-      console.warn("Could not fetch project from Sanity, using mock data:", err);
-    }
-  }
-
-  if (!project) {
-    project = MOCK_PROJECTS.find((p) => p.slug.current === slug) || null;
-    allProjects = MOCK_PROJECTS;
-  }
-
+  const [project, allProjects]: [any, any[]] = await Promise.all([
+    fetchContent(query, { slug }, () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null),
+    fetchContent(
+      `*[_type == "project"] | order(publishedAt desc) {
+        _id, title, slug, status, mainImage, category, categories
+      }`,
+      {},
+      () => MOCK_PROJECTS,
+    ),
+  ]);
 
   if (!project) notFound();
+
+  // "Back to Projects" returns to the /work section the project is listed in
+  const section = getProjectSection(project);
+  const backHref = section ? `/work?section=${section}` : "/work";
 
   // Check if the project is private
   if (project.status === "private") {
@@ -209,11 +202,11 @@ export default async function ProjectPage({ params }: Props) {
             (Non-Disclosure Agreement) or is still in development.
           </p>
           <Link
-            href="/"
+            href={backHref}
             className="inline-flex items-center gap-2 bg-zinc-800 text-white px-6 py-3 rounded-full hover:bg-zinc-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Home</span>
+            <span>Back to Projects</span>
           </Link>
         </div>
       </main>
@@ -222,7 +215,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <ZoomProvider>
-      <ProjectThemeWrapper>
+      <ProjectThemeWrapper backHref={backHref}>
         <main className="text-zinc-800 dark:text-zinc-200 font-sans selection:bg-stone-200 dark:selection:bg-zinc-800 selection:text-zinc-800 dark:selection:text-zinc-200">
           {/* Main Content */}
           <section className="pt-32 pb-12 px-6 max-w-7xl mx-auto">

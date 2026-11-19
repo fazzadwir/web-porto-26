@@ -33,3 +33,11 @@ export const kineticsPress = {
   transition: kineticsSpring,
   "data-motion": true,
 } as const;
+
+/**
+ * Entrance delay for the Nth item of a grid. Capped after the 6th item so a long list
+ * doesn't keep the last cards waiting: every card has started animating within 0.3s.
+ */
+export function staggerDelay(index: number, step = 0.06, maxSteps = 5): number {
+  return Math.min(index, maxSteps) * step;
+}

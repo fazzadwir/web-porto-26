@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check, Share2 } from "lucide-react";
 import { kineticsPress } from "@/lib/kinetics-motion";
+import LinkPending from "@/components/ui/LinkPending";
 
 interface WorkProjectCardProps {
   title: string;
@@ -13,6 +14,8 @@ interface WorkProjectCardProps {
   imageUrl: string | null;
   bg: string;
   isPrivate: boolean;
+  /** Tiny blurred data URL shown until the image loads; without it the card bg colour shows */
+  blurDataURL?: string;
 }
 
 // Hover/focus reveals the overlay, title and share button; touch screens (no hover) show them always.
@@ -20,7 +23,7 @@ const REVEAL =
   "opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100";
 
 /** Project card on the /work pages, shared by the Interface, Visual and Motion sections. */
-export default function WorkProjectCard({ title, slug, imageUrl, bg, isPrivate }: WorkProjectCardProps) {
+export default function WorkProjectCard({ title, slug, imageUrl, bg, isPrivate, blurDataURL }: WorkProjectCardProps) {
   const [copied, setCopied] = useState(false);
   const href = `/project/${slug}`;
 
@@ -55,7 +58,10 @@ export default function WorkProjectCard({ title, slug, imageUrl, bg, isPrivate }
             alt={title}
             fill
             className="object-cover"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            // Matches the grid: 1 col < 640px, 2 cols < 1024px, 3 cols in a 1220px max-width container
+            sizes="(min-width: 1220px) 360px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+            placeholder={blurDataURL ? "blur" : "empty"}
+            blurDataURL={blurDataURL}
           />
         ) : (
           <div className="h-24 w-24 rounded-2xl bg-white/40" />
@@ -67,7 +73,10 @@ export default function WorkProjectCard({ title, slug, imageUrl, bg, isPrivate }
 
       {/* Whole-card link sits under the share button (a button can't live inside an <a>) */}
       {!isPrivate && (
-        <Link href={href} prefetch={false} aria-label={`Open ${title}`} className="absolute inset-0 z-10" />
+        <Link href={href} prefetch={false} aria-label={`Open ${title}`} className="absolute inset-0 z-10">
+          {/* Dims the card with a spinner while the project page loads (it isn't prefetched) */}
+          <LinkPending variant="card" />
+        </Link>
       )}
 
       {/* Project name */}

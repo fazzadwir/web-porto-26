@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { kineticsOvershoot, kineticsPress, kineticsSpring } from "@/lib/kinetics-motion";
-import { urlFor } from "@/lib/sanity";
+import { kineticsOvershoot, kineticsPress, kineticsSpring, staggerDelay } from "@/lib/kinetics-motion";
+import { getCardImageUrl } from "@/lib/project-image";
 import CoverCollage, { type CollageItem } from "@/components/ui/CoverCollage";
 import { getProjectSection, getSubcategoryFilters } from "@/lib/project-category";
 import WorkProjectCard from "@/components/ui/WorkProjectCard";
@@ -18,33 +18,26 @@ interface Project {
   subcategory?: string;
   status?: string;
   section?: string;
+  /** Blurred preview (Sanity LQIP data URL) shown while the card image loads */
+  lqip?: string | null;
 }
 
 const IB = "/projects/interface-design-bg";
 
 // Positions measured from the 2880×770 cover export (left/top/width in %).
 const COVER_ITEMS: CollageItem[] = [
-  { src: `${IB}/mockup-1.png`, w: 975, h: 1646, className: "-left-[1.3%] top-[18.5%] w-[33.9%]", from: "bottom" },
-  { src: `${IB}/mockup-2.png`, w: 705, h: 1305, className: "left-[17.45%] -top-[57.9%] w-[24.2%]", from: "top" },
-  { src: `${IB}/mockup-mid-top.png`, w: 1058, h: 979, className: "left-[34.9%] -top-[49.2%] w-[36.7%]", from: "top" },
-  { src: `${IB}/mockup-mid-bottom.png`, w: 1030, h: 937, className: "left-[35.05%] top-[29.7%] w-[35.7%]", from: "bottom" },
-  { src: `${IB}/mockup-5.png`, w: 975, h: 1646, className: "left-[62.7%] -top-[62%] w-[33.6%]", from: "top" },
-  { src: `${IB}/mockup-6.png`, w: 705, h: 1305, className: "left-[81.3%] top-[20.4%] w-[24.3%]", from: "bottom" },
+  { src: `${IB}/mockup-1.webp`, w: 975, h: 1646, className: "-left-[1.3%] top-[18.5%] w-[33.9%]", from: "bottom" },
+  { src: `${IB}/mockup-2.webp`, w: 705, h: 1305, className: "left-[17.45%] -top-[57.9%] w-[24.2%]", from: "top" },
+  { src: `${IB}/mockup-mid-top.webp`, w: 1058, h: 979, className: "left-[34.9%] -top-[49.2%] w-[36.7%]", from: "top" },
+  { src: `${IB}/mockup-mid-bottom.webp`, w: 1030, h: 937, className: "left-[35.05%] top-[29.7%] w-[35.7%]", from: "bottom" },
+  { src: `${IB}/mockup-5.webp`, w: 975, h: 1646, className: "left-[62.7%] -top-[62%] w-[33.6%]", from: "top" },
+  { src: `${IB}/mockup-6.webp`, w: 705, h: 1305, className: "left-[81.3%] top-[20.4%] w-[24.3%]", from: "bottom" },
 ];
 
 interface InterfaceSectionProps {
   projects: Project[];
 }
 
-function getImageUrl(mainImage: any): string | null {
-  if (!mainImage) return null;
-  if (mainImage?.asset?.url) return mainImage.asset.url;
-  try {
-    return urlFor(mainImage).width(1200).quality(90).url();
-  } catch {
-    return null;
-  }
-}
 
 export default function InterfaceSection({ projects }: InterfaceSectionProps) {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -144,7 +137,7 @@ function MasonryGrid({ projects }: { projects: Project[] }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
       {projects.map((project, index) => {
         const isPrivate = project.status === "private";
-        const imageUrl = getImageUrl(project.mainImage);
+        const imageUrl = getCardImageUrl(project.mainImage);
 
         // Alternating background colors inspired by the design reference
         const bgColors = [
@@ -165,12 +158,13 @@ function MasonryGrid({ projects }: { projects: Project[] }) {
             key={project._id}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ ...kineticsOvershoot, delay: index * 0.06 }}
+            transition={{ ...kineticsOvershoot, delay: staggerDelay(index) }}
           >
             <WorkProjectCard
               title={project.title}
               slug={project.slug.current}
               imageUrl={imageUrl}
+              blurDataURL={project.lqip ?? undefined}
               bg={bg}
               isPrivate={isPrivate}
             />
