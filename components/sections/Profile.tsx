@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, MotionConfig, type Variants } from "framer-motion";
+import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import KineticHeading from "@/components/ui/KineticHeading";
 import Reveal from "@/components/ui/Reveal";
 import { kineticsOvershoot, kineticsSpring } from "@/lib/kinetics-motion";
@@ -52,6 +53,17 @@ const shapes = [
 ];
 
 export default function Profile() {
+  const artRef = useRef<HTMLDivElement>(null);
+  const silhouetteRef = useRef<HTMLImageElement>(null);
+  const inView = useInView(artRef, { once: true, amount: 0.4 });
+  // The entrance waits for the silhouette image; otherwise it plays on an empty box and the
+  // portrait pops in afterwards without any motion.
+  const [silhouetteLoaded, setSilhouetteLoaded] = useState(false);
+  useEffect(() => {
+    // Already decoded before hydration (cached / fast network): onLoad won't fire again
+    if (silhouetteRef.current?.complete) setSilhouetteLoaded(true);
+  }, []);
+
   return (
     <section id="profile">
       <div className="relative flex w-full flex-col overflow-hidden bg-[#FCD000] lg:aspect-[3/1] lg:flex-row lg:items-center">
@@ -72,10 +84,10 @@ export default function Profile() {
         {/* Art: shapes first in DOM so they sit behind the silhouette */}
         <MotionConfig reducedMotion="user">
           <motion.div
+            ref={artRef}
             initial="hidden"
-            whileInView="show"
+            animate={inView && silhouetteLoaded ? "show" : "hidden"}
             whileHover="hover"
-            viewport={{ once: true, amount: 0.4 }}
             className="relative ml-auto mt-6 aspect-[742/660] w-[85%] max-w-[520px] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:h-full lg:w-auto lg:max-w-none"
           >
             {shapes.map((s) => (
@@ -97,11 +109,16 @@ export default function Profile() {
               </motion.div>
             ))}
             <MotionImage
+              ref={silhouetteRef}
               src="/profile_section/profile-silliette.webp"
               alt="Silhouette portrait of Fazza Dwi Riandy"
               width={656}
               height={623}
-              sizes="(min-width: 1024px) 35vw, 80vw"
+              // Already a 47 KB WebP: served straight from static assets (fast, browser-cached)
+              // instead of /_next/image, which re-encodes it uncached on every request (~1s).
+              unoptimized
+              onLoad={() => setSilhouetteLoaded(true)}
+              onError={() => setSilhouetteLoaded(true)}
               variants={silhouetteVariants}
               className="absolute bottom-0 right-0 h-auto w-[91%] origin-bottom"
             />
