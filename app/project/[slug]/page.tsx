@@ -1,6 +1,7 @@
-import { urlFor } from "@/lib/sanity";
+import { urlFor, type ImageSource, type SanityImage, type SanityImageBuilder } from "@/lib/sanity";
 import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
+import type { Project } from "@/lib/types";
 import { PortableText } from "@portabletext/react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -35,15 +36,14 @@ type Props = {
 const SITE_OG = { url: "/og.jpg", width: 1200, height: 630, alt: "Fazza Dwi Riandy, UI/UX Designer" };
 
 /** 1200×630 JPEG of a project image (Sanity crops around its hotspot); null if it has no asset. */
-function ogImageFor(source: unknown, alt: string) {
+function ogImageFor(source: ImageSource, alt: string) {
   if (!source) return null;
   try {
     // urlFor returns a full builder for Sanity assets and a minimal stub for plain URLs (mock data)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const b: any = urlFor(source);
+    const b = urlFor(source);
     const url: string =
-      typeof b.height === "function"
-        ? b.width(1200).height(630).fit("crop").format("jpg").quality(80).url()
+      "height" in b
+        ? (b as SanityImageBuilder).width(1200).height(630).fit("crop").format("jpg").quality(80).url()
         : b.url();
     return url ? { url, width: 1200, height: 630, alt } : null;
   } catch {
@@ -54,8 +54,7 @@ function ogImageFor(source: unknown, alt: string) {
 /** Link previews (WhatsApp, LinkedIn, X…) show the project's own title, summary and thumbnail. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const project: any = await fetchContent(
+  const project = await fetchContent<Project | null>(
     `*[_type == "project" && slug.current == $slug][0]{
       title, shortDescription, projectOverview, status,
       mainImage, showcaseImage1, showcaseImagesTwoColumn, showcaseImageLast, body
@@ -72,10 +71,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : project.shortDescription || project.projectOverview?.slice(0, 160);
   // First image that appears on the page, in page order; the generic site image only when the
   // project has none. NDA projects always keep the site image so their visuals don't leak.
-  const pageImages: unknown[] = [
+  const pageImages: ImageSource[] = [
     project.mainImage,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ...(project.body || []).filter((b: any) => b?._type === "image"),
+    ...((project.body || []).filter((b) => b?._type === "image") as SanityImage[]),
     project.showcaseImage1,
     ...(project.showcaseImagesTwoColumn || []),
     project.showcaseImageLast,
@@ -108,7 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const ptComponents = {
   types: {
-    image: ({ value }: any) => {
+    image: ({ value }: { value: SanityImage }) => {
       if (!value?.asset?._ref && !value?.asset?.url) {
         return null;
       }
@@ -158,9 +156,9 @@ export default async function ProjectPage({ params }: Props) {
     status
   }`;
 
-  const [project, allProjects]: [any, any[]] = await Promise.all([
-    fetchContent(query, { slug }, () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null),
-    fetchContent(
+  const [project, allProjects] = await Promise.all([
+    fetchContent<Project | null>(query, { slug }, () => MOCK_PROJECTS.find((p) => p.slug.current === slug) || null),
+    fetchContent<Project[]>(
       `*[_type == "project"] | order(publishedAt desc) {
         _id, title, slug, status, mainImage, category, categories
       }`,
@@ -248,7 +246,7 @@ export default async function ProjectPage({ params }: Props) {
                   Role
                 </h2>
                 <div className="flex flex-col gap-1">
-                  {project.roles?.length > 0 ? (
+                  {project.roles && project.roles.length > 0 ? (
                     project.roles.map((role: string) => (
                       <span
                         key={role}
@@ -299,7 +297,7 @@ export default async function ProjectPage({ params }: Props) {
                   Tools
                 </h2>
                 <div className="flex flex-wrap gap-2">
-                  {project.technologies?.length > 0 ? (
+                  {project.technologies && project.technologies.length > 0 ? (
                     <p className="text-stone-600 dark:text-zinc-300 font-medium">
                       {project.technologies.join(", ")}
                     </p>
@@ -354,11 +352,11 @@ export default async function ProjectPage({ params }: Props) {
             )}
 
             {/* Showcase Images (Two Column) */}
-            {project.showcaseImagesTwoColumn?.length > 0 && (
+            {project.showcaseImagesTwoColumn && project.showcaseImagesTwoColumn.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 {project.showcaseImagesTwoColumn
                   .slice(0, 2)
-                  .map((img: any, idx: number) => (
+                  .map((img, idx) => (
                     <div
                       key={idx}
                       className="relative w-full aspect-square md:aspect-[4/3] rounded-2xl overflow-hidden bg-stone-200 dark:bg-white/5 shadow-sm"
@@ -394,7 +392,7 @@ export default async function ProjectPage({ params }: Props) {
             {project.closingStatement && (
               <div className="text-center max-w-2xl mx-auto py-12 border-t border-stone-200 dark:border-white/10">
                 <p className="text-2xl md:text-3xl font-medium text-stone-800 dark:text-zinc-200 leading-snug">
-                  "{project.closingStatement}"
+                  &ldquo;{project.closingStatement}&rdquo;
                 </p>
               </div>
             )}

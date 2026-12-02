@@ -1,5 +1,6 @@
 import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
+import type { Project } from "@/lib/types";
 import PortfolioWrapper from "@/components/ui/PortfolioWrapper";
 
 export default async function Home() {
@@ -21,11 +22,11 @@ export default async function Home() {
     showcaseImageLast
   }`;
 
-  const projects = await fetchContent<unknown[]>(query, {}, () => MOCK_PROJECTS);
+  const projects = await fetchContent<Project[]>(query, {}, () => MOCK_PROJECTS);
 
   return (
     <main className="min-h-screen bg-zinc-800">
-      <PortfolioWrapper projects={projects as any} />
+      <PortfolioWrapper projects={projects} />
     </main>
   );
 }

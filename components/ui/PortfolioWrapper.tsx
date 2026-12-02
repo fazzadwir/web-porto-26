@@ -1,5 +1,6 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -17,15 +18,6 @@ import { kineticsGlide, kineticsPress } from "@/lib/kinetics-motion";
 
 type ViewMode = "web" | "schema";
 
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: unknown;
-  category?: string;
-  categories?: string[];
-  status?: string;
-}
 
 interface PortfolioWrapperProps {
   projects: Project[];

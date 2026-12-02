@@ -1,5 +1,6 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,15 +8,6 @@ import { ArrowUpRight, ChevronDown, Network } from "lucide-react";
 import { urlFor } from "@/lib/sanity";
 import KineticHeading from "@/components/ui/KineticHeading";
 
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: any;
-  category?: string;
-  categories?: string[];
-  status?: string;
-}
 
 const STEP = 4;
 

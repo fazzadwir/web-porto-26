@@ -1,5 +1,6 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { kineticsOvershoot, kineticsPress, kineticsSpring, staggerDelay } from "@/lib/kinetics-motion";
@@ -8,19 +9,6 @@ import CoverCollage, { type CollageItem } from "@/components/ui/CoverCollage";
 import { getProjectSection, getSubcategoryFilters } from "@/lib/project-category";
 import WorkProjectCard from "@/components/ui/WorkProjectCard";
 
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: any;
-  category?: string;
-  categories?: string[];
-  subcategory?: string;
-  status?: string;
-  section?: string;
-  /** Blurred preview (Sanity LQIP data URL) shown while the card image loads */
-  lqip?: string | null;
-}
 
 const MD = "/new_work_category/motion_design";
 

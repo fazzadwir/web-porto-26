@@ -3,6 +3,7 @@ import WorkClient from "./WorkClient";
 import WorkSkeleton from "@/components/ui/WorkSkeleton";
 import { fetchContent } from "@/lib/sanity-fetch";
 import { MOCK_PROJECTS } from "@/lib/mock-projects";
+import type { Project } from "@/lib/types";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -26,12 +27,12 @@ export default async function WorkPage() {
     section
   }`;
 
-  const projects = await fetchContent<unknown[]>(query, {}, () => MOCK_PROJECTS);
+  const projects = await fetchContent<Project[]>(query, {}, () => MOCK_PROJECTS);
 
   return (
     // useSearchParams needs a Suspense boundary on a static route; the skeleton is what the cached HTML holds.
     <Suspense fallback={<WorkSkeleton />}>
-      <WorkClient projects={projects as any} />
+      <WorkClient projects={projects} />
     </Suspense>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { motion } from "framer-motion";
 import { kineticsOvershoot, kineticsPress } from "@/lib/kinetics-motion";
 
 const MotionLink = motion.create(Link);
+const noopSubscribe = () => () => {};
 
 export default function ProjectThemeWrapper({
   children,
@@ -16,21 +17,29 @@ export default function ProjectThemeWrapper({
   /** The /work section this project is listed in, e.g. /work?section=motion */
   backHref?: string;
 }) {
-  const [isDark, setIsDark] = useState(false);
+  // Saved theme, else the system preference. Only the post-mount UI (icon) depends on it, so the
+  // server render (always light) and hydration still match.
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      const savedTheme = localStorage.getItem("project-detail-theme");
+      return (
+        savedTheme === "dark" ||
+        (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      );
+    } catch {
+      return false;
+    }
+  });
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // false on the server and during hydration, true afterwards
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
-    // Check local storage or system preference
-    setMounted(true);
-    const savedTheme = localStorage.getItem("project-detail-theme");
-    if (
-      savedTheme === "dark" ||
-      (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ) {
-      setIsDark(true);
-    }
-
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };

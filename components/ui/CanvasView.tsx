@@ -1,9 +1,9 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { urlFor } from "@/lib/sanity";
@@ -34,23 +34,6 @@ import {
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: any;
-  category?: string;
-  categories?: string[];
-  status?: string;
-  timeline?: string;
-  company?: string;
-  projectOverview?: string;
-  closingStatement?: string;
-  technologies?: string[];
-  showcaseImage1?: any;
-  showcaseImagesTwoColumn?: any[];
-  showcaseImageLast?: any;
-}
 
 interface CanvasViewProps {
   projects: Project[];
@@ -186,7 +169,6 @@ function ProjectModal({
   project: Project;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const isPrivate = project.status === "private";
 
   // Build image slides: mainImage + showcase images
@@ -224,9 +206,12 @@ function ProjectModal({
   const [slideIdx, setSlideIdx] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  const prevSlide = () =>
-    setSlideIdx((i) => (i - 1 + slides.length) % slides.length);
-  const nextSlide = () => setSlideIdx((i) => (i + 1) % slides.length);
+  const slideCount = slides.length;
+  const prevSlide = useCallback(
+    () => setSlideIdx((i) => (i - 1 + slideCount) % slideCount),
+    [slideCount],
+  );
+  const nextSlide = useCallback(() => setSlideIdx((i) => (i + 1) % slideCount), [slideCount]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -240,11 +225,12 @@ function ProjectModal({
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+  }, [onClose, prevSlide, nextSlide]);
 
   // Copy link to clipboard
+  const slug = project.slug.current;
   const handleShare = useCallback(async () => {
-    const url = `${window.location.origin}/project/${project.slug.current}`;
+    const url = `${window.location.origin}/project/${slug}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -252,7 +238,7 @@ function ProjectModal({
     } catch {
       // fallback
     }
-  }, [project.slug]);
+  }, [slug]);
 
   // Tools used by this project
   const projectTools = tools.filter((t) =>
@@ -604,7 +590,7 @@ function ProfileModal({ onClose }: { onClose: () => void }) {
               Fazza Dwi Riandy
             </h2>
             <p className="mt-3 text-sm text-stone-500 leading-relaxed">
-              I'm a UI/UX Designer who bridges the gap between complex system
+              I&apos;m a UI/UX Designer who bridges the gap between complex system
               logic and pixel-perfect implementation. From scalable cloud
               dashboards to cohesive brand assets, I design digital experiences
               that are as technically sound as they are visually compelling.
