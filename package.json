@@ -44,5 +44,20 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "wrangler": "^4.151.3"
+  },
+  "overrides": {
+    "tar": "^8.0.5",
+    "ws": "^8.23.1",
+    "terser": "^5.51.4",
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    },
+    "@vercel/frameworks": {
+      "js-yaml": "^3.15.2",
+      "smol-toml": "^1.9.1"
+    },
+    "@oclif/core": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
