@@ -1,47 +1,6 @@
-export interface MockProject {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  status?: string;
-  section?: "interface" | "visual" | "motion";
-  subcategory?: string;
-  shortDescription?: string;
-  projectOverview?: string;
-  closingStatement?: string;
-  timeline?: string;
-  company?: string;
-  roles?: string[];
-  category?: "UI/UX Designer" | "Visual Design" | "Motion Designer" | string;
-  categories: string[];
-  technologies?: string[];
-  mainImage: {
-    asset: {
-      url: string;
-    };
-    alt?: string;
-  };
-  showcaseImage1?: {
-    asset: {
-      url: string;
-    };
-    alt?: string;
-  };
-  showcaseImagesTwoColumn?: Array<{
-    asset: {
-      url: string;
-    };
-    alt?: string;
-  }>;
-  showcaseImageLast?: {
-    asset: {
-      url: string;
-    };
-    alt?: string;
-  };
-  body?: any[];
-}
+import type { Project } from "./types";
 
-export const MOCK_PROJECTS: MockProject[] = [
+export const MOCK_PROJECTS: Project[] = [
   {
     _id: "mock-1",
     title: "Cloud Infrastructure Dashboard",

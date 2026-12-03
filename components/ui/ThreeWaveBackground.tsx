@@ -151,7 +151,7 @@ export default function ThreeWaveBackground({
         mount.removeChild(renderer.domElement);
       }
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div

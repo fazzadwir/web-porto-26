@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Smartphone, Square, Diamond } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";

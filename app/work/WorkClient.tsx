@@ -1,5 +1,6 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import WorkNav, { WorkSection } from "@/components/ui/WorkNav";
@@ -10,17 +11,6 @@ import Footer from "@/components/sections/Footer";
 import { motion, AnimatePresence } from "framer-motion";
 import { kineticsSpring } from "@/lib/kinetics-motion";
 
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: any;
-  categories?: string[];
-  category?: string;
-  subcategory?: string;
-  status?: string;
-  section?: string;
-}
 
 interface WorkClientProps {
   projects: Project[];
@@ -80,32 +70,5 @@ export default function WorkClient({ projects }: WorkClientProps) {
 
       <Footer />
     </main>
-  );
-}
-
-function ComingSoon({
-  label,
-  color,
-  textColor,
-}: {
-  label: string;
-  color: string;
-  textColor: string;
-}) {
-  return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center gap-4"
-      style={{ backgroundColor: color }}
-    >
-      <h2
-        className="font-black uppercase text-5xl md:text-7xl tracking-tighter leading-none"
-        style={{ color: textColor }}
-      >
-        {label}
-      </h2>
-      <p style={{ color: textColor }} className="text-base opacity-70">
-        Coming soon — stay tuned.
-      </p>
-    </div>
   );
 }

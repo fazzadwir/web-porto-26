@@ -1,5 +1,6 @@
 "use client";
 
+import type { Project } from "@/lib/types";
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,15 +8,6 @@ import { urlFor } from "@/lib/sanity";
 import { Lock } from "lucide-react";
 import KineticHeading from "@/components/ui/KineticHeading";
 
-interface Project {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  mainImage: any;
-  category?: string;
-  categories?: string[];
-  status?: string;
-}
 
 interface ExploreMoreWorkProps {
   projects: Project[];
